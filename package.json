@@ -2,7 +2,7 @@
   "name": "quickfill",
   "private": true,
   "version": "0.3.0",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "type": "module",
   "//": {
     "app:dev": "Run the app in development mode (same as: pnpm tauri dev)",

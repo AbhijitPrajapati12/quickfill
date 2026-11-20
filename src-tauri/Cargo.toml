@@ -2,7 +2,7 @@
 name = "quickfill"
 version = "0.3.0"
 description = "Paste your saved links and snippets anywhere with a hotkey or a short code"
-license = "Apache-2.0"
+license = "MIT"
 edition = "2021"
 
 [build-dependencies]
