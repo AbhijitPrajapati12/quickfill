@@ -8,6 +8,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::state::{AppState, Snapshot};
 use crate::store::{self, Item};
+use crate::transfer::{self, ImportMode, ImportSummary};
 use crate::{expander, hotkey, paste, picker, totp};
 
 #[tauri::command]
@@ -124,4 +125,40 @@ fn update_settings(
     store::save(&state.path, &next)?;
     *data = next;
     Ok(())
+}
+
+/// Encrypts all saved items with a passphrase; returns the file's text.
+#[tauri::command]
+pub fn export_items(state: State<AppState>, passphrase: String) -> Result<String, String> {
+    let items = state.data.lock().unwrap().items.clone();
+    transfer::export(&items, &passphrase)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportResult {
+    snapshot: Snapshot,
+    summary: ImportSummary,
+}
+
+/// Decrypts an export file and merges it into (or replaces) the saved items.
+#[tauri::command]
+pub fn import_items(
+    state: State<AppState>,
+    text: String,
+    passphrase: String,
+    mode: ImportMode,
+) -> Result<ImportResult, String> {
+    let incoming = transfer::decrypt(&text, &passphrase)?;
+    let summary = {
+        let mut data = state.data.lock().unwrap();
+        let (items, summary) = transfer::combine(data.items.clone(), incoming, mode)?;
+        let mut next = data.clone();
+        next.items = items;
+        store::save(&state.path, &next)?;
+        expander::set_codes(&next.items);
+        *data = next;
+        summary
+    };
+    Ok(ImportResult { snapshot: state.snapshot(), summary })
 }

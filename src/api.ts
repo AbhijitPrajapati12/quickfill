@@ -41,6 +41,20 @@ export interface Snapshot {
   hotkeyError: string | null;
 }
 
+export type ImportMode = "merge" | "replace";
+
+export interface ImportSummary {
+  added: number;
+  updated: number;
+  /** Imported items whose short code clashed and was removed. */
+  codesDropped: number;
+}
+
+export interface ImportResult {
+  snapshot: Snapshot;
+  summary: ImportSummary;
+}
+
 export const api = {
   getData: () => invoke<Snapshot>("get_data"),
   saveItems: (items: Item[]) => invoke<Snapshot>("save_items", { items }),
@@ -50,6 +64,9 @@ export const api = {
   pasteItem: (id: string) => invoke<void>("paste_item", { id }),
   hidePicker: () => invoke<void>("hide_picker"),
   totpPreview: (secret: string) => invoke<TotpPreview>("totp_preview", { secret }),
+  exportItems: (passphrase: string) => invoke<string>("export_items", { passphrase }),
+  importItems: (text: string, passphrase: string, mode: ImportMode) =>
+    invoke<ImportResult>("import_items", { text, passphrase, mode }),
 };
 
 /** Tauri rejects with the Rust error string; normalize anything else. */

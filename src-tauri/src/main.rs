@@ -10,6 +10,7 @@ mod picker;
 mod state;
 mod store;
 mod totp;
+mod transfer;
 
 use std::sync::atomic::AtomicIsize;
 use std::sync::Mutex;
@@ -106,6 +107,8 @@ fn main() {
             commands::paste_item,
             commands::hide_picker,
             commands::totp_preview,
+            commands::export_items,
+            commands::import_items,
         ])
         .run(tauri::generate_context!())
         .expect("error while running QuickFill");

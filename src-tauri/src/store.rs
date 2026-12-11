@@ -193,7 +193,12 @@ pub fn normalize(items: Vec<Item>) -> Vec<Item> {
 /// spaces, unique, and no code may be the start of another (it would always
 /// fire first).
 pub fn validate(items: &[Item]) -> Result<(), String> {
-    let mut seen = HashSet::new();
+    validate_fields(items)?;
+    validate_codes(items)
+}
+
+/// The per-item checks of [`validate`]: labels and secrets, not short codes.
+pub fn validate_fields(items: &[Item]) -> Result<(), String> {
     for item in items {
         if item.label.is_empty() {
             return Err("Every item needs a label.".into());
@@ -208,6 +213,13 @@ pub fn validate(items: &[Item]) -> Result<(), String> {
             totp::parse(item.secret.as_deref().unwrap_or_default())
                 .map_err(|e| format!("{}: {e}", item.label))?;
         }
+    }
+    Ok(())
+}
+
+fn validate_codes(items: &[Item]) -> Result<(), String> {
+    let mut seen = HashSet::new();
+    for item in items {
         let Some(code) = &item.code else { continue };
         let Some(rest) = code.strip_prefix(CODE_PREFIX) else {
             return Err(format!("{}: short code must start with {CODE_PREFIX}", item.label));

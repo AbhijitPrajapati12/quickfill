@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, errorText, type Snapshot } from "../api";
 import HotkeyRecorder from "./HotkeyRecorder";
+import Transfer from "./Transfer";
 
 interface Props {
   snapshot: Snapshot;
@@ -60,6 +61,8 @@ export default function Settings({ snapshot, onUpdate }: Props) {
           onChange={(e) => run(() => api.setAutostart(e.target.checked))}
         />
       </label>
+
+      <Transfer onUpdate={onUpdate} />
 
       {(error ?? hotkeyError) && <div className="error">{error ?? hotkeyError}</div>}
     </section>
