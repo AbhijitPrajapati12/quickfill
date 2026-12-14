@@ -108,6 +108,7 @@ fn main() {
             commands::paste_item,
             commands::hide_picker,
             commands::totp_preview,
+            commands::finish_onboarding,
             commands::export_items,
             commands::import_items,
         ])

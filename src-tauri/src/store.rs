@@ -60,6 +60,10 @@ pub struct Settings {
     pub autostart: bool,
     #[serde(default = "default_true")]
     pub codes_enabled: bool,
+    /// False until the first-run welcome screen is answered (imported or
+    /// skipped). Files saved before this existed count as done.
+    #[serde(default = "default_true")]
+    pub onboarded: bool,
 }
 
 fn default_true() -> bool {
@@ -89,6 +93,7 @@ impl Default for Data {
                 hotkey: DEFAULT_HOTKEY.into(),
                 autostart: false,
                 codes_enabled: true,
+                onboarded: false,
             },
         }
     }

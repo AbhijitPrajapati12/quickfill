@@ -6,6 +6,7 @@ import CodeInput from "./CodeInput";
 import SecretItem, { useTotpPreviews } from "./SecretItem";
 import Settings from "./Settings";
 import TemplateEditor from "./TemplateEditor";
+import Welcome from "./Welcome";
 import { displayHotkey } from "./HotkeyRecorder";
 
 type Filter = "all" | ItemKind;
@@ -160,6 +161,10 @@ export default function Manager() {
   }, [dirty, save, editing]);
 
   if (!snapshot) return null;
+
+  if (!snapshot.settings.onboarded) {
+    return <Welcome onImported={imported} onSkipped={setSnapshot} />;
+  }
 
   if (showSettings) {
     return (

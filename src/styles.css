@@ -1,37 +1,22 @@
 :root {
-  --bg: #f4f4f5;
-  --surface: #ffffff;
-  --text: #0a0a0a;
-  --muted: #6b6b70;
-  --border: #e4e4e7;
-  --input: #ffffff;
-  --accent: #0a0a0a;
-  --on-accent: #ffffff;
-  --accent-soft: #ededee;
-  --danger: #dc2626;
-  --ok: #16a34a;
+  /* QuickFill is always dark; it does not follow the Windows theme. */
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --text: #f5f5f5;
+  --muted: #8f8f94;
+  --border: #262626;
+  --input: #0f0f0f;
+  --accent: #f5f5f5;
+  --on-accent: #0a0a0a;
+  --accent-soft: #232323;
+  --danger: #f87171;
+  --ok: #4ade80;
   --radius: 10px;
-  color-scheme: light dark;
+  color-scheme: dark;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
   color: var(--text);
   background: var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a0a0a;
-    --surface: #141414;
-    --text: #f5f5f5;
-    --muted: #8f8f94;
-    --border: #262626;
-    --input: #0f0f0f;
-    --accent: #f5f5f5;
-    --on-accent: #0a0a0a;
-    --accent-soft: #232323;
-    --danger: #f87171;
-    --ok: #4ade80;
-  }
 }
 
 * {
@@ -1166,4 +1151,73 @@ button.primary:has(.spinner) {
   .chip {
     padding: 4px 10px;
   }
+}
+
+/* ---------- First-run welcome screen ---------- */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.welcome-logo {
+  width: 88px;
+  height: 88px;
+}
+
+.welcome h1 {
+  margin: 4px 0 0;
+  font-size: 26px;
+}
+
+.welcome-text {
+  margin: 0;
+  color: var(--muted);
+}
+
+.welcome-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.welcome-card h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.welcome-card .setting-desc {
+  margin: 0;
+}
+
+.welcome-import {
+  margin-top: 6px;
+}
+
+button.big {
+  padding: 10px 26px;
+  font-size: 15px;
+}
+
+.welcome-skip {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.welcome-skip:hover:not(:disabled) {
+  color: var(--text);
 }

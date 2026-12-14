@@ -4,17 +4,23 @@ import { api, errorText, type ImportMode, type Snapshot } from "../api";
 
 interface Props {
   onImported: (s: Snapshot) => void;
+  /**
+   * "row" is the Settings row (export and import). "welcome" is the first-run
+   * screen: one Import button that replaces the starter items without asking.
+   */
+  variant?: "row" | "welcome";
 }
 
 const MIN_PASSPHRASE = 8;
 
 type Panel = "export" | "import" | null;
 
-export default function Transfer({ onImported }: Props) {
+export default function Transfer({ onImported, variant = "row" }: Props) {
+  const welcome = variant === "welcome";
   const [panel, setPanel] = useState<Panel>(null);
   const [passphrase, setPassphrase] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [mode, setMode] = useState<ImportMode>("merge");
+  const [mode, setMode] = useState<ImportMode>(welcome ? "replace" : "merge");
   const [fileText, setFileText] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,6 +78,7 @@ export default function Transfer({ onImported }: Props) {
     if (fileText === null) return setError("Choose an export file first.");
     if (!passphrase) return setError("Enter the passphrase you used when exporting.");
     if (
+      !welcome &&
       mode === "replace" &&
       !window.confirm("Replace all your current items with the ones in this file? This can't be undone.")
     ) {
@@ -100,16 +107,24 @@ export default function Transfer({ onImported }: Props) {
   };
 
   return (
-    <div className="setting transfer">
-      <div>
-        <div className="setting-title">Move to another PC</div>
-        <div className="setting-desc">Export everything to a file, or import one from another computer.</div>
-        {message && !panel && <div className="transfer-message">{message}</div>}
-      </div>
-      <div className="transfer-actions">
-        <button onClick={() => open("export")}>Export</button>
-        <button onClick={() => open("import")}>Import</button>
-      </div>
+    <div className={welcome ? "welcome-import" : "setting transfer"}>
+      {welcome ? (
+        <button className="primary big" onClick={() => open("import")}>
+          Import from a file
+        </button>
+      ) : (
+        <>
+          <div>
+            <div className="setting-title">Move to another PC</div>
+            <div className="setting-desc">Export everything to a file, or import one from another computer.</div>
+            {message && !panel && <div className="transfer-message">{message}</div>}
+          </div>
+          <div className="transfer-actions">
+            <button onClick={() => open("export")}>Export</button>
+            <button onClick={() => open("import")}>Import</button>
+          </div>
+        </>
+      )}
 
       {panel && (
         <div className="modal-backdrop top" onMouseDown={(e) => e.target === e.currentTarget && open(null)}>
@@ -147,7 +162,7 @@ export default function Transfer({ onImported }: Props) {
             {panel === "export" && (
               <PasswordField placeholder="Repeat passphrase" value={confirm} onChange={setConfirm} />
             )}
-            {panel === "import" && (
+            {panel === "import" && !welcome && (
               <div className="mode-options">
                 <label>
                   <input type="radio" name="import-mode" checked={mode === "merge"} onChange={() => setMode("merge")} />

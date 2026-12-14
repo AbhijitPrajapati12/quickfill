@@ -128,6 +128,13 @@ fn update_settings(
     Ok(())
 }
 
+/// Dismisses the first-run welcome screen (the user skipped importing).
+#[tauri::command]
+pub fn finish_onboarding(state: State<AppState>) -> Result<Snapshot, String> {
+    update_settings(&state, |s| s.onboarded = true)?;
+    Ok(state.snapshot())
+}
+
 /// Encrypts all saved items with a passphrase and writes them to `path`, a
 /// file the user chose in the save dialog.
 #[tauri::command]
@@ -158,6 +165,8 @@ pub async fn import_items(
         let (items, summary) = transfer::combine(data.items.clone(), incoming, mode)?;
         let mut next = data.clone();
         next.items = items;
+        // Importing answers the first-run welcome screen too.
+        next.settings.onboarded = true;
         store::save(&state.path, &next)?;
         expander::set_codes(&next.items);
         *data = next;

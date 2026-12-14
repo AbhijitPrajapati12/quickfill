@@ -33,6 +33,8 @@ export interface Settings {
   hotkey: string;
   autostart: boolean;
   codesEnabled: boolean;
+  /** False until the first-run welcome screen has been answered. */
+  onboarded: boolean;
 }
 
 export interface Snapshot {
@@ -64,6 +66,7 @@ export const api = {
   pasteItem: (id: string) => invoke<void>("paste_item", { id }),
   hidePicker: () => invoke<void>("hide_picker"),
   totpPreview: (secret: string) => invoke<TotpPreview>("totp_preview", { secret }),
+  finishOnboarding: () => invoke<Snapshot>("finish_onboarding"),
   exportItems: (passphrase: string, path: string) => invoke<void>("export_items", { passphrase, path }),
   importItems: (text: string, passphrase: string, mode: ImportMode) =>
     invoke<ImportResult>("import_items", { text, passphrase, mode }),
