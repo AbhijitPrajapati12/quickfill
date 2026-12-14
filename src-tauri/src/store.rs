@@ -227,7 +227,10 @@ fn validate_codes(items: &[Item]) -> Result<(), String> {
     for item in items {
         let Some(code) = &item.code else { continue };
         let Some(rest) = code.strip_prefix(CODE_PREFIX) else {
-            return Err(format!("{}: short code must start with {CODE_PREFIX}", item.label));
+            return Err(format!(
+                "{}: short code must start with {CODE_PREFIX}",
+                item.label
+            ));
         };
         let len = rest.chars().count();
         if !(1..=15).contains(&len) {
@@ -354,7 +357,10 @@ mod tests {
         let codes: Vec<_> = items.iter().map(|i| i.code.as_deref()).collect();
         // "li" stays as it was because ":li" is already taken; the user renames one.
         assert_eq!(codes, [Some(":gh"), Some("li"), Some(":li"), None]);
-        assert!(!migrate_codes(&mut items[..1]), "already prefixed codes are left alone");
+        assert!(
+            !migrate_codes(&mut items[..1]),
+            "already prefixed codes are left alone"
+        );
     }
 
     #[test]

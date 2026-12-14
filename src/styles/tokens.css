@@ -1,0 +1,20 @@
+:root {
+  /* QuickFill is always dark; it does not follow the Windows theme. */
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --text: #f5f5f5;
+  --muted: #8f8f94;
+  --border: #262626;
+  --input: #0f0f0f;
+  --accent: #f5f5f5;
+  --on-accent: #0a0a0a;
+  --accent-soft: #232323;
+  --danger: #f87171;
+  --ok: #4ade80;
+  --radius: 10px;
+  color-scheme: dark;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}

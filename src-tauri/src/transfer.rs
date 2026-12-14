@@ -44,15 +44,22 @@ fn derive_key(passphrase: &str, salt: &[u8], iterations: u32) -> [u8; 32] {
 /// Encrypts the items into the text of an export file.
 pub fn export(items: &[Item], passphrase: &str) -> Result<String, String> {
     if passphrase.chars().count() < MIN_PASSPHRASE {
-        return Err(format!("Use a passphrase of at least {MIN_PASSPHRASE} characters."));
+        return Err(format!(
+            "Use a passphrase of at least {MIN_PASSPHRASE} characters."
+        ));
     }
-    let plain = serde_json::to_vec(&Payload { items: items.to_vec() }).map_err(|e| e.to_string())?;
+    let plain = serde_json::to_vec(&Payload {
+        items: items.to_vec(),
+    })
+    .map_err(|e| e.to_string())?;
     let mut salt = [0u8; 16];
     OsRng.fill_bytes(&mut salt);
     let key = derive_key(passphrase, &salt, ITERATIONS);
     let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
     let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
-    let data = cipher.encrypt(&nonce, plain.as_ref()).map_err(|_| "Couldn't encrypt the export.")?;
+    let data = cipher
+        .encrypt(&nonce, plain.as_ref())
+        .map_err(|_| "Couldn't encrypt the export.")?;
     let envelope = Envelope {
         app: APP.into(),
         format: FORMAT,
@@ -73,7 +80,10 @@ pub fn decrypt(text: &str, passphrase: &str) -> Result<Vec<Item>, String> {
         return Err(bad_file());
     }
     if envelope.format != FORMAT {
-        return Err("This export was made by a newer version of QuickFill. Update the app and try again.".into());
+        return Err(
+            "This export was made by a newer version of QuickFill. Update the app and try again."
+                .into(),
+        );
     }
     // Bound the work a crafted file can demand of the key derivation.
     if !(1..=5_000_000).contains(&envelope.iterations) {
@@ -123,7 +133,11 @@ pub fn combine(
     let incoming = store::normalize(incoming);
     store::validate_fields(&incoming)?;
     let mut summary = ImportSummary::default();
-    let mut result = if mode == ImportMode::Replace { Vec::new() } else { current };
+    let mut result = if mode == ImportMode::Replace {
+        Vec::new()
+    } else {
+        current
+    };
     for mut item in incoming {
         let existing = result.iter().position(|i| i.id == item.id);
         let previous = existing.map(|idx| result.remove(idx));
@@ -165,10 +179,16 @@ mod tests {
         vpn.kind = ItemKind::PasswordTotp;
         vpn.secret = Some("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ".into());
         let text = export(&[vpn, item("a", None)], "correct horse").unwrap();
-        assert!(!text.contains("GEZDGNBV"), "secrets must not appear in plain text");
+        assert!(
+            !text.contains("GEZDGNBV"),
+            "secrets must not appear in plain text"
+        );
         let back = decrypt(&text, "correct horse").unwrap();
         assert_eq!(back.len(), 2);
-        assert_eq!(back[0].secret.as_deref(), Some("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"));
+        assert_eq!(
+            back[0].secret.as_deref(),
+            Some("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
+        );
         assert!(decrypt(&text, "wrong passphrase").is_err());
         assert!(decrypt("{}", "correct horse").is_err());
         assert!(export(&[], "short").is_err());
@@ -177,17 +197,32 @@ mod tests {
     #[test]
     fn merge_adds_updates_and_drops_clashing_codes() {
         let current = vec![item("1", Some(":gh")), item("2", None)];
-        let incoming = vec![item("1", Some(":gh")), item("3", Some(":gh")), item("4", Some(":x"))];
+        let incoming = vec![
+            item("1", Some(":gh")),
+            item("3", Some(":gh")),
+            item("4", Some(":x")),
+        ];
         let (out, summary) = combine(current, incoming, ImportMode::Merge).unwrap();
         assert_eq!(out.len(), 4);
-        assert_eq!(summary, ImportSummary { added: 2, updated: 1, codes_dropped: 1 });
+        assert_eq!(
+            summary,
+            ImportSummary {
+                added: 2,
+                updated: 1,
+                codes_dropped: 1
+            }
+        );
         assert_eq!(out.iter().find(|i| i.id == "3").unwrap().code, None);
     }
 
     #[test]
     fn replace_discards_current() {
-        let (out, summary) =
-            combine(vec![item("1", Some(":gh"))], vec![item("9", Some(":gh"))], ImportMode::Replace).unwrap();
+        let (out, summary) = combine(
+            vec![item("1", Some(":gh"))],
+            vec![item("9", Some(":gh"))],
+            ImportMode::Replace,
+        )
+        .unwrap();
         assert_eq!(out.len(), 1);
         assert_eq!(out[0].id, "9");
         assert_eq!(summary.codes_dropped, 0);

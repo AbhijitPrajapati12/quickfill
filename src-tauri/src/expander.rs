@@ -18,10 +18,10 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_BACK, VK_CAPITAL,
-    VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME, VK_LCONTROL, VK_LEFT, VK_LMENU,
-    VK_LSHIFT, VK_LWIN, VK_MENU, VK_NEXT, VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RIGHT, VK_RMENU,
-    VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_TAB, VK_UP,
+    GetAsyncKeyState, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_BACK, VK_CAPITAL, VK_CONTROL,
+    VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT,
+    VK_LWIN, VK_MENU, VK_NEXT, VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RIGHT, VK_RMENU, VK_RSHIFT,
+    VK_RWIN, VK_SHIFT, VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, GetForegroundWindow, GetMessageW, GetWindowThreadProcessId,
@@ -149,7 +149,10 @@ unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -
 
 unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32
-        && matches!(wparam.0 as u32, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN)
+        && matches!(
+            wparam.0 as u32,
+            WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN
+        )
     {
         clear();
     }
@@ -188,7 +191,9 @@ fn on_key_down(vk: u32, scan: u32) {
         return;
     }
 
-    let Some(typed) = key_to_text(vk, scan, foreground) else { return };
+    let Some(typed) = key_to_text(vk, scan, foreground) else {
+        return;
+    };
     if typed.chars().any(char::is_control) {
         clear();
         return;
@@ -206,7 +211,10 @@ fn on_key_down(vk: u32, scan: u32) {
         codes
             .iter()
             .find(|(code, _)| buffer.ends_with(code.as_str()))
-            .map(|(code, item)| Expansion { erase: code.chars().count(), item: item.clone() })
+            .map(|(code, item)| Expansion {
+                erase: code.chars().count(),
+                item: item.clone(),
+            })
     });
 
     if let Some(job) = matched {
@@ -254,13 +262,25 @@ fn is_down(vk: u16) -> bool {
 
 /// Ctrl/Alt/Win combos are shortcuts, not typing.
 fn shortcut_held() -> bool {
-    [VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN].iter().any(|vk| is_down(vk.0))
+    [VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN]
+        .iter()
+        .any(|vk| is_down(vk.0))
 }
 
 fn is_modifier(vk: u32) -> bool {
     [
-        VK_SHIFT, VK_LSHIFT, VK_RSHIFT, VK_CONTROL, VK_LCONTROL, VK_RCONTROL, VK_MENU, VK_LMENU,
-        VK_RMENU, VK_LWIN, VK_RWIN, VK_CAPITAL,
+        VK_SHIFT,
+        VK_LSHIFT,
+        VK_RSHIFT,
+        VK_CONTROL,
+        VK_LCONTROL,
+        VK_RCONTROL,
+        VK_MENU,
+        VK_LMENU,
+        VK_RMENU,
+        VK_LWIN,
+        VK_RWIN,
+        VK_CAPITAL,
     ]
     .iter()
     .any(|m| m.0 as u32 == vk)
@@ -268,8 +288,8 @@ fn is_modifier(vk: u32) -> bool {
 
 fn is_reset_key(vk: u32) -> bool {
     [
-        VK_RETURN, VK_TAB, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_HOME, VK_END,
-        VK_PRIOR, VK_NEXT, VK_DELETE,
+        VK_RETURN, VK_TAB, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_HOME, VK_END, VK_PRIOR,
+        VK_NEXT, VK_DELETE,
     ]
     .iter()
     .any(|k| k.0 as u32 == vk)

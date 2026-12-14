@@ -1,0 +1,89 @@
+/* Wide windows: slightly larger type. */
+@media (min-width: 1500px) {
+  :root {
+    font-size: 15px;
+  }
+}
+
+/* Small windows: tighter header. */
+@media (max-width: 720px) {
+  .header {
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header h1 {
+    font-size: 19px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+}
+
+/* ---------- Narrow windows: each item becomes a small two-line card ----------
+   Line 1: label and the move/delete buttons. Line 2: the value and short code.
+   Children of .item-row are, in order: label, value, short code, actions. */
+@media (max-width: 820px) {
+  .items-head {
+    display: none;
+  }
+
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 6px 8px;
+    padding: 10px 0;
+  }
+
+  .item-block + .item-block {
+    border-top: 1px solid var(--border);
+  }
+
+  .item-row > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 600;
+  }
+
+  .item-row > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .item-row > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .item-row > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  /* The key panel stacks instead of squeezing three columns. */
+  .secret-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .secret-panel .twofa-or {
+    display: none;
+  }
+
+  .secret-panel > span:empty {
+    display: none;
+  }
+
+  .toolbar .chips {
+    gap: 4px;
+  }
+
+  .chip {
+    padding: 4px 10px;
+  }
+}
