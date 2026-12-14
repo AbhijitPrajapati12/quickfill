@@ -1028,3 +1028,31 @@ button.primary:has(.spinner) {
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Passphrase field with an eye button ---------- */
+
+.password-field {
+  position: relative;
+  min-width: 0;
+}
+
+.password-field input {
+  padding-right: 42px;
+}
+
+.password-field button.eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  transform: translateY(-50%);
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.password-field button.eye:hover,
+.password-field button.eye[aria-pressed="true"] {
+  color: var(--text);
+}

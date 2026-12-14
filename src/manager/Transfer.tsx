@@ -138,22 +138,14 @@ export default function Transfer({ onImported }: Props) {
                 </div>
               </>
             )}
-            <input
-              type="password"
+            <PasswordField
               placeholder={panel === "export" ? "Choose a passphrase (8+ characters)" : "Passphrase"}
               value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-              autoComplete="off"
+              onChange={setPassphrase}
               autoFocus
             />
             {panel === "export" && (
-              <input
-                type="password"
-                placeholder="Repeat passphrase"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="off"
-              />
+              <PasswordField placeholder="Repeat passphrase" value={confirm} onChange={setConfirm} />
             )}
             {panel === "import" && (
               <div className="mode-options">
@@ -196,6 +188,43 @@ export default function Transfer({ onImported }: Props) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** A password input that is hidden until the user clicks the eye button. */
+function PasswordField(props: {
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  autoFocus?: boolean;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="password-field">
+      <input
+        type={shown ? "text" : "password"}
+        value={props.value}
+        placeholder={props.placeholder}
+        onChange={(e) => props.onChange(e.target.value)}
+        autoComplete="off"
+        spellCheck={false}
+        autoFocus={props.autoFocus}
+      />
+      <button
+        type="button"
+        className="eye"
+        title={shown ? "Hide passphrase" : "Show passphrase"}
+        aria-label={shown ? "Hide passphrase" : "Show passphrase"}
+        aria-pressed={shown}
+        onClick={() => setShown((v) => !v)}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {shown && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
     </div>
   );
 }
