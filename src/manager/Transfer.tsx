@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { save } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type ImportMode, type Snapshot } from "../api";
 
 interface Props {
@@ -36,21 +37,22 @@ export default function Transfer({ onImported }: Props) {
       return setError(`Use a passphrase of at least ${MIN_PASSPHRASE} characters.`);
     }
     if (passphrase !== confirm) return setError("The passphrases don't match.");
-    setBusy(true);
     try {
-      const text = await api.exportItems(passphrase);
-      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `quickfill-export-${new Date().toISOString().slice(0, 10)}.quickfill`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setError(null);
-      setMessage("Export saved. Keep the file and passphrase safe: together they unlock your passwords and 2FA secrets.");
+      // Let the user pick the folder and file name, like "Save as".
+      const path = await save({
+        title: "Save QuickFill export",
+        defaultPath: `quickfill-export-${new Date().toISOString().slice(0, 10)}.quickfill`,
+        filters: [{ name: "QuickFill export", extensions: ["quickfill"] }],
+      });
+      if (!path) return; // cancelled: keep the dialog open
+      setBusy(true);
+      await api.exportItems(passphrase, path);
+      // Done: close the dialog and confirm on the settings row.
+      setPanel(null);
       setPassphrase("");
       setConfirm("");
+      setError(null);
+      setMessage(`Exported to ${path}. Keep the file and passphrase safe: together they unlock your passwords and 2FA secrets.`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -180,8 +182,13 @@ export default function Transfer({ onImported }: Props) {
               <button className="subtle" onClick={() => open(null)}>
                 {message ? "Close" : "Cancel"}
               </button>
-              <button className="primary" disabled={busy} onClick={panel === "export" ? doExport : doImport}>
-                {panel === "export" ? "Export" : "Import"}
+              <button
+                className="primary"
+                aria-busy={busy}
+                onClick={() => !busy && (panel === "export" ? doExport() : doImport())}
+              >
+                {busy && <span className="spinner" aria-hidden="true" />}
+                {busy ? (panel === "export" ? "Exporting…" : "Importing…") : panel === "export" ? "Export" : "Import"}
               </button>
             </div>
           </div>

@@ -997,3 +997,26 @@ button.link {
   color: var(--accent);
   text-decoration: underline;
 }
+
+/* ---------- Busy spinner ---------- */
+
+button.primary:has(.spinner) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

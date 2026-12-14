@@ -64,7 +64,7 @@ export const api = {
   pasteItem: (id: string) => invoke<void>("paste_item", { id }),
   hidePicker: () => invoke<void>("hide_picker"),
   totpPreview: (secret: string) => invoke<TotpPreview>("totp_preview", { secret }),
-  exportItems: (passphrase: string) => invoke<string>("export_items", { passphrase }),
+  exportItems: (passphrase: string, path: string) => invoke<void>("export_items", { passphrase, path }),
   importItems: (text: string, passphrase: string, mode: ImportMode) =>
     invoke<ImportResult>("import_items", { text, passphrase, mode }),
 };

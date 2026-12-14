@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Permissions for the manager and picker windows",
   "windows": ["main", "picker"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "dialog:allow-save"]
 }

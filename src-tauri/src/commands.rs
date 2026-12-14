@@ -1,5 +1,6 @@
 //! Commands invoked from the React UI.
 
+use std::fs;
 use std::sync::atomic::Ordering;
 
 use serde::Serialize;
@@ -127,11 +128,13 @@ fn update_settings(
     Ok(())
 }
 
-/// Encrypts all saved items with a passphrase; returns the file's text.
+/// Encrypts all saved items with a passphrase and writes them to `path`, a
+/// file the user chose in the save dialog.
 #[tauri::command]
-pub fn export_items(state: State<AppState>, passphrase: String) -> Result<String, String> {
+pub async fn export_items(state: State<'_, AppState>, passphrase: String, path: String) -> Result<(), String> {
     let items = state.data.lock().unwrap().items.clone();
-    transfer::export(&items, &passphrase)
+    let text = transfer::export(&items, &passphrase)?;
+    fs::write(&path, text).map_err(|e| format!("Couldn't save the file: {e}"))
 }
 
 #[derive(Serialize)]
@@ -143,8 +146,8 @@ pub struct ImportResult {
 
 /// Decrypts an export file and merges it into (or replaces) the saved items.
 #[tauri::command]
-pub fn import_items(
-    state: State<AppState>,
+pub async fn import_items(
+    state: State<'_, AppState>,
     text: String,
     passphrase: String,
     mode: ImportMode,
