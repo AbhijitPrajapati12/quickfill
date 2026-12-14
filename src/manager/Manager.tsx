@@ -1,14 +1,34 @@
 import { useCallback, useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { api, errorText, isSecretKind, type Item, type ItemKind, type Snapshot } from "../api";
+import { api, errorText, type Item, type ItemKind, type Snapshot } from "../api";
+import AddDialog from "./AddDialog";
 import CodeInput from "./CodeInput";
+import SecretItem, { useTotpPreviews } from "./SecretItem";
 import Settings from "./Settings";
 import TemplateEditor from "./TemplateEditor";
-import TwoFactor from "./TwoFactor";
 import { displayHotkey } from "./HotkeyRecorder";
 
-/** 2FA items live in their own cards; this list holds links and templates. */
-const listed = (items: Item[]) => items.filter((i) => !isSecretKind(i.kind));
+type Filter = "all" | ItemKind;
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "text", label: "Text & links" },
+  { id: "template", label: "Templates" },
+  { id: "totp", label: "2FA" },
+  { id: "passwordTotp", label: "Password + 2FA" },
+];
+
+const kindOf = (item: Item): ItemKind => item.kind ?? "text";
+
+/** Whether an item matches the search. Passwords and 2FA keys are never searched. */
+function matches(item: Item, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const kind = kindOf(item);
+  const fields = [item.label, item.code ?? ""];
+  if (kind === "text" || kind === "template") fields.push(item.value);
+  return fields.some((f) => f.toLowerCase().includes(q));
+}
 
 export default function Manager() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -17,13 +37,19 @@ export default function Manager() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  // The item just added, so its label can be focused and scrolled into view.
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const previews = useTotpPreviews(items);
   // The template open in the full-page editor, if any.
   const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null);
 
   useEffect(() => {
     api.getData().then((s) => {
       setSnapshot(s);
-      setItems(listed(s.items));
+      setItems(s.items);
     });
     // Settings can change from the tray menu; keep unsaved item edits intact.
     const unlisten = listen<Snapshot>("data:changed", ({ payload }) =>
@@ -37,7 +63,7 @@ export default function Manager() {
   // An import replaces the saved list, so the editable list must follow it.
   const imported = (next: Snapshot) => {
     setSnapshot(next);
-    setItems(listed(next.items));
+    setItems(next.items);
     setDirty(false);
     setSaved(false);
   };
@@ -53,24 +79,49 @@ export default function Manager() {
 
   const add = (kind: ItemKind) => {
     const item: Item = { id: crypto.randomUUID(), label: "", value: "", code: "", kind };
-    if (kind === "template") setEditing({ item, isNew: true });
-    else edit([...items, item]);
+    if (kind === "passwordTotp") item.secret = "";
+    setAdding(false);
+    // A new item must not be hidden by the current filter.
+    setQuery("");
+    setFilter("all");
+    if (kind === "template") {
+      setEditing({ item, isNew: true });
+    } else {
+      edit([...items, item]);
+      setFocusId(item.id);
+    }
   };
 
+  useEffect(() => {
+    if (focusId) setFocusId(null);
+  }, [focusId]);
+
+  const focusNew = (id: string) => (el: HTMLInputElement | null) => {
+    if (el && id === focusId) {
+      el.focus();
+      el.scrollIntoView({ block: "center" });
+    }
+  };
+
+  // Items shown under the current search and filter, with their place in the full list.
+  const visible = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => (filter === "all" || kindOf(item) === filter) && matches(item, query));
+
+  /** Moves an item past its neighbor in the visible list, so arrows work while filtering. */
   const move = (index: number, delta: number) => {
-    const target = index + delta;
-    if (target < 0 || target >= items.length) return;
+    const pos = visible.findIndex((v) => v.index === index);
+    const target = visible[pos + delta]?.index;
+    if (target === undefined) return;
     const next = [...items];
     [next[index], next[target]] = [next[target], next[index]];
     edit(next);
   };
 
   const persist = async (list: Item[]) => {
-    // Keep 2FA items as last saved; those cards have their own Save buttons.
-    const secrets = snapshot?.items.filter((i) => isSecretKind(i.kind)) ?? [];
-    const s = await api.saveItems([...list, ...secrets]);
+    const s = await api.saveItems(list);
     setSnapshot(s);
-    setItems(listed(s.items));
+    setItems(s.items);
     setDirty(false);
     setError(null);
     setSaved(true);
@@ -158,82 +209,137 @@ export default function Manager() {
       </header>
 
       <section className="card">
+        <div className="toolbar">
+          <div className="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              value={query}
+              placeholder="Search by label, short code or text"
+              spellCheck={false}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+            />
+            {query && (
+              <button className="search-clear" title="Clear search" onClick={() => setQuery("")}>
+                ✕
+              </button>
+            )}
+          </div>
+          <div className="chips" role="group" aria-label="Filter by type">
+            {FILTERS.map((f) => {
+              const count = f.id === "all" ? items.length : items.filter((i) => kindOf(i) === f.id).length;
+              return (
+                <button
+                  key={f.id}
+                  className={filter === f.id ? "chip active" : "chip"}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                  <span className="chip-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="items-head">
           <span>Label</span>
           <span>Value</span>
           <span>Short code</span>
           <span />
         </div>
-        {items.length === 0 && <div className="empty">No items yet. Add your first one below.</div>}
-        {items.map((item, index) => {
+        {items.length === 0 && <div className="empty">Nothing here yet. Press Add to create your first item.</div>}
+        {items.length > 0 && visible.length === 0 && (
+          <div className="empty">
+            Nothing matches.{" "}
+            <button
+              className="link"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+              }}
+            >
+              Clear search
+            </button>
+          </div>
+        )}
+        {visible.map(({ item, index }, pos) => {
           const isTemplate = item.kind === "template";
+          const actions = (
+            <>
+              <button title="Move up" disabled={pos === 0} onClick={() => move(index, -1)}>
+                ↑
+              </button>
+              <button title="Move down" disabled={pos === visible.length - 1} onClick={() => move(index, 1)}>
+                ↓
+              </button>
+              <button
+                title="Delete"
+                className="danger"
+                onClick={() => edit(items.filter((_, i) => i !== index))}
+              >
+                ✕
+              </button>
+            </>
+          );
+          if (item.kind === "totp" || item.kind === "passwordTotp") {
+            return (
+              <SecretItem
+                key={item.id}
+                item={item}
+                preview={previews[item.id]}
+                onChange={(patch) => update(index, patch)}
+                actions={actions}
+                labelRef={focusNew(item.id)}
+              />
+            );
+          }
           return (
-            <div className={isTemplate ? "item-row template" : "item-row"} key={item.id}>
-              <input
-                value={item.label}
-                placeholder={isTemplate ? "Follow-up email" : "GitHub"}
-                onChange={(e) => update(index, { label: e.target.value })}
-              />
-              {isTemplate ? (
-                <button
-                  className="template-summary"
-                  title="Open the template editor"
-                  onClick={() => setEditing({ item, isNew: false })}
-                >
-                  <span className="template-badge">Template</span>
-                  <span className="template-preview">
-                    {item.value.split("\n").find((l) => l.trim()) || "Empty — click to write"}
-                  </span>
-                  <span className="template-lines">
-                    {lineCount(item.value)} ›
-                  </span>
-                </button>
-              ) : (
+            <div className="item-block" key={item.id}>
+              <div className={isTemplate ? "item-row template" : "item-row"}>
                 <input
-                  value={item.value}
-                  placeholder="https://github.com/you"
-                  spellCheck={false}
-                  onChange={(e) => update(index, { value: e.target.value })}
+                  ref={focusNew(item.id)}
+                  value={item.label}
+                  placeholder={isTemplate ? "Follow-up email" : "GitHub"}
+                  onChange={(e) => update(index, { label: e.target.value })}
                 />
-              )}
-              <CodeInput
-                code={item.code}
-                placeholder={isTemplate ? "mail" : "gh"}
-                onChange={(code) => update(index, { code })}
-              />
-              <div className="row-actions">
-                <button title="Move up" disabled={index === 0} onClick={() => move(index, -1)}>
-                  ↑
-                </button>
-                <button
-                  title="Move down"
-                  disabled={index === items.length - 1}
-                  onClick={() => move(index, 1)}
-                >
-                  ↓
-                </button>
-                <button
-                  title="Delete"
-                  className="danger"
-                  onClick={() => edit(items.filter((_, i) => i !== index))}
-                >
-                  ✕
-                </button>
+                {isTemplate ? (
+                  <button
+                    className="template-summary"
+                    title="Open the template editor"
+                    onClick={() => setEditing({ item, isNew: false })}
+                  >
+                    <span className="template-preview">
+                      {item.value.split("\n").find((l) => l.trim()) || "Empty — click to write"}
+                    </span>
+                    <span className="template-lines">{lineCount(item.value)}</span>
+                    <span className="cell-action">Edit</span>
+                  </button>
+                ) : (
+                  <input
+                    value={item.value}
+                    placeholder="https://github.com/you"
+                    spellCheck={false}
+                    onChange={(e) => update(index, { value: e.target.value })}
+                  />
+                )}
+                <CodeInput
+                  code={item.code}
+                  placeholder={isTemplate ? "mail" : "gh"}
+                  onChange={(code) => update(index, { code })}
+                />
+                <div className="row-actions">{actions}</div>
               </div>
             </div>
           );
         })}
         <div className="items-foot">
           <div className="add-buttons">
-            <button className="ghost" onClick={() => add("text")}>
-              + Add item
-            </button>
-            <button
-              className="ghost"
-              title="Multi-line text: an email, notes, a list of links"
-              onClick={() => add("template")}
-            >
-              + Add template
+            <button className="ghost" onClick={() => setAdding(true)}>
+              + Add
             </button>
           </div>
           <div className="save-area">
@@ -246,11 +352,7 @@ export default function Manager() {
         </div>
       </section>
 
-      <TwoFactor kind="totp" snapshot={snapshot} onUpdate={setSnapshot} />
-
-      <TwoFactor kind="passwordTotp" snapshot={snapshot} onUpdate={setSnapshot} />
-
-
+      {adding && <AddDialog onPick={add} onClose={() => setAdding(false)} />}
     </main>
   );
 }

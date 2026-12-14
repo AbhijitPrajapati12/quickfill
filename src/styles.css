@@ -172,7 +172,7 @@ kbd {
 .items-head,
 .item-row {
   display: grid;
-  grid-template-columns: 1fr 2fr 110px auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 110px auto;
   gap: 8px;
   align-items: center;
 }
@@ -253,71 +253,18 @@ kbd {
   color: var(--muted);
 }
 
-/* ---------- 2FA card ---------- */
-
-.card-title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.card-title h2 {
-  margin: 0;
-}
-
-.card-hint {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.twofa-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.twofa-entry {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.twofa-entry.open {
-  border-color: var(--muted);
-}
-
-.twofa-main {
-  display: grid;
-  grid-template-columns: 24px 1fr auto 90px auto;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 8px 8px 12px;
-}
-
-.twofa-main input.twofa-label {
-  font-weight: 600;
-}
-
-/* Row buttons are icon-sized by default; "Edit key" needs room for its text. */
-.twofa-main .row-actions button.subtle {
-  width: auto;
-  padding: 6px 12px;
-  white-space: nowrap;
-}
+/* ---------- 2FA items ---------- */
 
 .totp-code {
-  min-width: 128px;
-  padding: 2px 10px;
+  padding: 2px 8px;
   border: none;
   border-radius: 6px;
   background: transparent;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
-  text-align: right;
+  text-align: left;
   white-space: nowrap;
 }
 
@@ -379,15 +326,6 @@ button.subtle:hover:not(:disabled) {
   color: var(--text);
 }
 
-.twofa-key {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--border);
-}
-
 .twofa-or {
   color: var(--muted);
   font-size: 12px;
@@ -427,10 +365,6 @@ button.subtle:hover:not(:disabled) {
 
 .secret-field button.icon:hover {
   color: var(--text);
-}
-
-.twofa .items-foot {
-  margin-top: 12px;
 }
 
 /* ---------- Template page ---------- */
@@ -855,4 +789,211 @@ html,
   :root {
     font-size: 15px;
   }
+}
+
+/* ---------- Unified items list ---------- */
+
+.item-block {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The value cell of a 2FA row: ring, live code, type badge, Edit key. */
+.secret-value {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input);
+}
+
+.secret-value .totp-code {
+  margin-right: auto;
+}
+
+.secret-panel {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  margin: 2px 0 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* ---------- Add dialog ---------- */
+
+.add-dialog {
+  max-width: 520px;
+}
+
+.add-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  text-align: left;
+  background: var(--input);
+}
+
+.add-option:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.add-option-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.add-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.add-option-name {
+  font-weight: 600;
+}
+
+.add-option-desc {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The "Edit" chip at the end of a template or 2FA value cell. */
+.cell-action {
+  flex-shrink: 0;
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.cell-action:hover:not(:disabled),
+button.cell-action.active,
+.template-summary:hover .cell-action {
+  border-color: var(--accent);
+}
+
+button.cell-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Narrow cells drop the badge and the password placeholder so "Edit" is never clipped. */
+@container (max-width: 360px) {
+  .secret-value .template-badge,
+  .secret-value .totp-prefix {
+    display: none;
+  }
+}
+
+/* ---------- Search and filters ---------- */
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search {
+  position: relative;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  padding-left: 32px;
+  padding-right: 30px;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.search-clear:hover {
+  color: var(--text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chip:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chip-count {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
 }
