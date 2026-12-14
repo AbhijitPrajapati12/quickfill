@@ -38,10 +38,17 @@
   box-sizing: border-box;
 }
 
+html {
+  /* No sideways scrolling and no rubber-band bounce when scrolling past the ends. */
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   user-select: none;
+  overscroll-behavior: none;
 }
 
 input,
@@ -129,6 +136,7 @@ kbd {
   /* Fills the window; the 880px floor only matters for narrow windows. */
   width: 100%;
   min-width: 0;
+  overflow-x: clip;
   margin: 0 auto;
   padding: 24px clamp(24px, 3vw, 56px);
   display: flex;
@@ -905,10 +913,10 @@ button.cell-action:disabled {
   cursor: default;
 }
 
-/* Narrow cells drop the badge and the password placeholder so "Edit" is never clipped. */
+/* Narrow cells drop the type badge so "Edit" is never clipped. The "•••• +" prefix
+   stays: it is what tells a Password + 2FA row from a plain 2FA one. */
 @container (max-width: 360px) {
-  .secret-value .template-badge,
-  .secret-value .totp-prefix {
+  .secret-value .template-badge {
     display: none;
   }
 }

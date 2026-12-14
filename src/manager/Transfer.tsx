@@ -85,7 +85,9 @@ export default function Transfer({ onImported }: Props) {
       if (summary.codesDropped > 0) {
         parts.push(`${summary.codesDropped} short code${summary.codesDropped === 1 ? "" : "s"} removed because they clashed`);
       }
-      setMessage(`Import complete: ${parts.join(", ")}.`);
+      // Done: close the dialog and confirm on the settings row.
+      setPanel(null);
+      setMessage(`Import completed successfully: ${parts.join(", ")}.`);
       setError(null);
       setPassphrase("");
       setFileText(null);
