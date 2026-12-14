@@ -6,9 +6,11 @@ import Transfer from "./Transfer";
 interface Props {
   snapshot: Snapshot;
   onUpdate: (s: Snapshot) => void;
+  onImported: (s: Snapshot) => void;
+  onClose: () => void;
 }
 
-export default function Settings({ snapshot, onUpdate }: Props) {
+export default function Settings({ snapshot, onUpdate, onImported, onClose }: Props) {
   const { settings, hotkeyError } = snapshot;
   const [error, setError] = useState<string | null>(null);
 
@@ -22,49 +24,55 @@ export default function Settings({ snapshot, onUpdate }: Props) {
   };
 
   return (
-    <section className="card settings">
-      <h2>Settings</h2>
+    <main className="manager">
+      <header className="header">
+        <button className="subtle back" onClick={onClose}>
+          ← Back
+        </button>
+        <h1>Settings</h1>
+      </header>
 
-      <div className="setting">
-        <div>
-          <div className="setting-title">Popup shortcut</div>
-          <div className="setting-desc">Press it in any text field to open the picker.</div>
+      <section className="card settings">
+        <div className="setting">
+          <div>
+            <div className="setting-title">Popup shortcut</div>
+            <div className="setting-desc">Press it in any text field to open the picker.</div>
+          </div>
+          <HotkeyRecorder
+            value={settings.hotkey}
+            onChange={(accel) => run(() => api.setHotkey(accel))}
+          />
         </div>
-        <HotkeyRecorder
-          value={settings.hotkey}
-          onChange={(accel) => run(() => api.setHotkey(accel))}
-        />
-      </div>
 
-      <label className="setting">
-        <div>
-          <div className="setting-title">Short codes</div>
-          <div className="setting-desc">Type a code like :gh anywhere to replace it with its value.</div>
-        </div>
-        <input
-          type="checkbox"
-          className="switch"
-          checked={settings.codesEnabled}
-          onChange={(e) => run(() => api.setCodesEnabled(e.target.checked))}
-        />
-      </label>
+        <label className="setting">
+          <div>
+            <div className="setting-title">Short codes</div>
+            <div className="setting-desc">Type a code like :gh anywhere to replace it with its value.</div>
+          </div>
+          <input
+            type="checkbox"
+            className="switch"
+            checked={settings.codesEnabled}
+            onChange={(e) => run(() => api.setCodesEnabled(e.target.checked))}
+          />
+        </label>
 
-      <label className="setting">
-        <div>
-          <div className="setting-title">Start with Windows</div>
-          <div className="setting-desc">Launch quietly into the tray when you sign in.</div>
-        </div>
-        <input
-          type="checkbox"
-          className="switch"
-          checked={settings.autostart}
-          onChange={(e) => run(() => api.setAutostart(e.target.checked))}
-        />
-      </label>
+        <label className="setting">
+          <div>
+            <div className="setting-title">Start with Windows</div>
+            <div className="setting-desc">Launch quietly into the tray when you sign in.</div>
+          </div>
+          <input
+            type="checkbox"
+            className="switch"
+            checked={settings.autostart}
+            onChange={(e) => run(() => api.setAutostart(e.target.checked))}
+          />
+        </label>
 
-      <Transfer onUpdate={onUpdate} />
-
-      {(error ?? hotkeyError) && <div className="error">{error ?? hotkeyError}</div>}
-    </section>
+        <Transfer onImported={onImported} />
+        {(error ?? hotkeyError) && <div className="error">{error ?? hotkeyError}</div>}
+      </section>
+    </main>
   );
 }

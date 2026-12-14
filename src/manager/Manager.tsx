@@ -16,6 +16,7 @@ export default function Manager() {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   // The template open in the full-page editor, if any.
   const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null);
 
@@ -32,6 +33,14 @@ export default function Manager() {
       unlisten.then((f) => f());
     };
   }, []);
+
+  // An import replaces the saved list, so the editable list must follow it.
+  const imported = (next: Snapshot) => {
+    setSnapshot(next);
+    setItems(listed(next.items));
+    setDirty(false);
+    setSaved(false);
+  };
 
   const edit = (next: Item[]) => {
     setItems(next);
@@ -101,6 +110,17 @@ export default function Manager() {
 
   if (!snapshot) return null;
 
+  if (showSettings) {
+    return (
+      <Settings
+        snapshot={snapshot}
+        onUpdate={setSnapshot}
+        onImported={imported}
+        onClose={() => setShowSettings(false)}
+      />
+    );
+  }
+
   if (editing) {
     return (
       <TemplateEditor
@@ -124,6 +144,17 @@ export default function Manager() {
             short code starting with <kbd>:</kbd>, like <kbd>:gh</kbd>.
           </p>
         </div>
+        <button
+          className="subtle gear"
+          onClick={() => setShowSettings(true)}
+          aria-label="Settings"
+          title="Settings"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
       </header>
 
       <section className="card">
@@ -219,7 +250,7 @@ export default function Manager() {
 
       <TwoFactor kind="passwordTotp" snapshot={snapshot} onUpdate={setSnapshot} />
 
-      <Settings snapshot={snapshot} onUpdate={setSnapshot} />
+
     </main>
   );
 }

@@ -2,14 +2,14 @@ import { useRef, useState } from "react";
 import { api, errorText, type ImportMode, type Snapshot } from "../api";
 
 interface Props {
-  onUpdate: (s: Snapshot) => void;
+  onImported: (s: Snapshot) => void;
 }
 
 const MIN_PASSPHRASE = 8;
 
 type Panel = "export" | "import" | null;
 
-export default function Transfer({ onUpdate }: Props) {
+export default function Transfer({ onImported }: Props) {
   const [panel, setPanel] = useState<Panel>(null);
   const [passphrase, setPassphrase] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -78,7 +78,7 @@ export default function Transfer({ onUpdate }: Props) {
     setBusy(true);
     try {
       const { snapshot, summary } = await api.importItems(fileText, passphrase, mode);
-      onUpdate(snapshot);
+      onImported(snapshot);
       const parts = [`${summary.added} added`, `${summary.updated} updated`];
       if (summary.codesDropped > 0) {
         parts.push(`${summary.codesDropped} short code${summary.codesDropped === 1 ? "" : "s"} removed because they clashed`);
@@ -96,83 +96,97 @@ export default function Transfer({ onUpdate }: Props) {
   };
 
   return (
-    <div className="transfer">
-      <div className="setting">
-        <div>
-          <div className="setting-title">Move to another PC</div>
-          <div className="setting-desc">
-            Export everything (including passwords and 2FA secrets) to a passphrase-protected file, then import it on
-            the other computer.
-          </div>
-        </div>
-        <div className="row-actions">
-          <button onClick={() => open("export")} className={panel === "export" ? "subtle active" : "subtle"}>
-            Export…
-          </button>
-          <button onClick={() => open("import")} className={panel === "import" ? "subtle active" : "subtle"}>
-            Import…
-          </button>
-        </div>
+    <div className="setting transfer">
+      <div>
+        <div className="setting-title">Move to another PC</div>
+        <div className="setting-desc">Export everything to a file, or import one from another computer.</div>
+        {message && !panel && <div className="transfer-message">{message}</div>}
+      </div>
+      <div className="transfer-actions">
+        <button onClick={() => open("export")}>Export</button>
+        <button onClick={() => open("import")}>Import</button>
       </div>
 
       {panel && (
-        <div className="transfer-panel">
-          {panel === "import" && (
-            <>
-              <input
-                ref={fileInput}
-                type="file"
-                accept=".quickfill,application/json"
-                hidden
-                onChange={(e) => {
-                  void pickFile(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-              <div className="setting-desc">
-                <button onClick={() => fileInput.current?.click()}>Choose file…</button>{" "}
-                {fileName || "No file chosen"}
-              </div>
-            </>
-          )}
-          <input
-            type="password"
-            placeholder={panel === "export" ? "Choose a passphrase" : "Passphrase"}
-            value={passphrase}
-            onChange={(e) => setPassphrase(e.target.value)}
-            autoComplete="off"
-          />
-          {panel === "export" && (
+        <div className="modal-backdrop top" onMouseDown={(e) => e.target === e.currentTarget && open(null)}>
+          <div className="modal" role="dialog" aria-modal="true">
+            <h2>{panel === "export" ? "Export to file" : "Import from file"}</h2>
+            <p className="setting-desc">
+              {panel === "export"
+                ? "Saves all your items, including passwords and 2FA secrets, to a file protected by a passphrase. Import it on another PC to bring everything across."
+                : "Choose a QuickFill export file and enter the passphrase it was created with."}
+            </p>
+            {panel === "import" && (
+              <>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".quickfill,application/json"
+                  hidden
+                  onChange={(e) => {
+                    void pickFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <div className="file-pick">
+                  <button onClick={() => fileInput.current?.click()}>Choose file…</button>
+                  <span className="setting-desc file-name">{fileName || "No file chosen"}</span>
+                </div>
+              </>
+            )}
             <input
               type="password"
-              placeholder="Repeat passphrase"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
+              placeholder={panel === "export" ? "Choose a passphrase (8+ characters)" : "Passphrase"}
+              value={passphrase}
+              onChange={(e) => setPassphrase(e.target.value)}
               autoComplete="off"
+              autoFocus
             />
-          )}
-          {panel === "import" && (
-            <div className="setting-desc">
-              <label>
-                <input type="radio" checked={mode === "merge"} onChange={() => setMode("merge")} /> Merge with my
-                current items
-              </label>{" "}
-              <label>
-                <input type="radio" checked={mode === "replace"} onChange={() => setMode("replace")} /> Replace my
-                current items
-              </label>
+            {panel === "export" && (
+              <input
+                type="password"
+                placeholder="Repeat passphrase"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                autoComplete="off"
+              />
+            )}
+            {panel === "import" && (
+              <div className="mode-options">
+                <label>
+                  <input type="radio" name="import-mode" checked={mode === "merge"} onChange={() => setMode("merge")} />
+                  <span>
+                    <b>Merge</b>
+                    <span className="setting-desc"> keep my current items and add these</span>
+                  </span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="import-mode"
+                    checked={mode === "replace"}
+                    onChange={() => setMode("replace")}
+                  />
+                  <span>
+                    <b>Replace</b>
+                    <span className="setting-desc"> remove my current items first</span>
+                  </span>
+                </label>
+              </div>
+            )}
+            {error && <div className="error">{error}</div>}
+            {message && <div className="transfer-message">{message}</div>}
+            <div className="modal-actions">
+              <button className="subtle" onClick={() => open(null)}>
+                {message ? "Close" : "Cancel"}
+              </button>
+              <button className="primary" disabled={busy} onClick={panel === "export" ? doExport : doImport}>
+                {panel === "export" ? "Export" : "Import"}
+              </button>
             </div>
-          )}
-          <div>
-            <button className="primary" disabled={busy} onClick={panel === "export" ? doExport : doImport}>
-              {panel === "export" ? "Export" : "Import"}
-            </button>
           </div>
         </div>
       )}
-
-      {error && <div className="error">{error}</div>}
-      {message && <div className="setting-desc">{message}</div>}
     </div>
   );
 }

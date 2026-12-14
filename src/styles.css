@@ -126,9 +126,11 @@ kbd {
 /* ---------- Manager ---------- */
 
 .manager {
-  max-width: 880px;
+  /* Fills the window; the 880px floor only matters for narrow windows. */
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px clamp(24px, 3vw, 56px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -756,10 +758,101 @@ html,
   display: none;
 }
 
-.transfer-panel {
+.transfer-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.gear {
+  margin-left: auto;
+  align-self: flex-start;
+  display: flex;
+  padding: 8px;
+}
+
+.modal-backdrop.top {
+  z-index: 20;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+}
+
+.transfer-message {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.modal h2 {
+  margin: 0;
+}
+
+.modal p {
+  margin: 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 4px 0 12px;
-  max-width: 360px;
+  margin-top: 4px;
+}
+
+.file-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode-options label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Wide windows: slightly larger type. */
+@media (min-width: 1500px) {
+  :root {
+    font-size: 15px;
+  }
 }
