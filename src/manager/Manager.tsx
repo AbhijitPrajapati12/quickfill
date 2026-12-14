@@ -188,11 +188,15 @@ export default function Manager() {
     <main className="manager">
       <header className="header">
         <img className="logo" src="/logo.png" alt="" />
-        <div>
+        <div className="header-text">
           <h1>QuickFill</h1>
           <p className="subtitle">
-            Press <kbd>{displayHotkey(snapshot.settings.hotkey)}</kbd> in any text field, or type a
-            short code starting with <kbd>:</kbd>, like <kbd>:gh</kbd>.
+            <span>
+              Press <kbd>{displayHotkey(snapshot.settings.hotkey)}</kbd> in any text field,
+            </span>{" "}
+            <span>
+              or type a short code starting with <kbd>:</kbd>, like <kbd>:gh</kbd>.
+            </span>
           </p>
         </div>
         <button
@@ -210,24 +214,29 @@ export default function Manager() {
 
       <section className="card">
         <div className="toolbar">
-          <div className="search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="text"
-              value={query}
-              placeholder="Search by label, short code or text"
-              spellCheck={false}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            />
-            {query && (
-              <button className="search-clear" title="Clear search" onClick={() => setQuery("")}>
-                ✕
-              </button>
-            )}
+          <div className="search-row">
+            <div className="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="text"
+                value={query}
+                placeholder="Search by label, short code or text"
+                spellCheck={false}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+              />
+              {query && (
+                <button className="search-clear" title="Clear search" onClick={() => setQuery("")}>
+                  ✕
+                </button>
+              )}
+            </div>
+            <button className="primary add-button" onClick={() => setAdding(true)}>
+              + Add
+            </button>
           </div>
           <div className="chips" role="group" aria-label="Filter by type">
             {FILTERS.map((f) => {
@@ -337,11 +346,6 @@ export default function Manager() {
           );
         })}
         <div className="items-foot">
-          <div className="add-buttons">
-            <button className="ghost" onClick={() => setAdding(true)}>
-              + Add
-            </button>
-          </div>
           <div className="save-area">
             {error && <span className="error inline">{error}</span>}
             {saved && !dirty && <span className="ok">Saved</span>}
