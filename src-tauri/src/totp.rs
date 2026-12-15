@@ -60,13 +60,17 @@ fn parse_uri(uri: &str) -> Result<Config, String> {
         match key.to_ascii_lowercase().as_str() {
             "secret" => secret = Some(decode_base32(&val)?),
             "digits" => {
-                digits = val.parse().map_err(|_| "Invalid digits in 2FA link.".to_string())?;
+                digits = val
+                    .parse()
+                    .map_err(|_| "Invalid digits in 2FA link.".to_string())?;
                 if !(6..=8).contains(&digits) {
                     return Err("2FA codes must be 6 to 8 digits.".into());
                 }
             }
             "period" => {
-                period = val.parse().map_err(|_| "Invalid period in 2FA link.".to_string())?;
+                period = val
+                    .parse()
+                    .map_err(|_| "Invalid period in 2FA link.".to_string())?;
                 if period == 0 {
                     return Err("Invalid period in 2FA link.".into());
                 }
@@ -142,7 +146,8 @@ fn percent_decode(s: &str) -> String {
 
 fn hmac(algorithm: Algorithm, key: &[u8], msg: &[u8]) -> Vec<u8> {
     fn run<M: Mac + hmac::digest::KeyInit>(key: &[u8], msg: &[u8]) -> Vec<u8> {
-        let mut mac = <M as hmac::digest::KeyInit>::new_from_slice(key).expect("HMAC takes any key length");
+        let mut mac =
+            <M as hmac::digest::KeyInit>::new_from_slice(key).expect("HMAC takes any key length");
         mac.update(msg);
         mac.finalize().into_bytes().to_vec()
     }
@@ -157,8 +162,12 @@ pub fn code_at(cfg: &Config, unix_secs: u64) -> String {
     let counter = unix_secs / cfg.period;
     let hash = hmac(cfg.algorithm, &cfg.secret, &counter.to_be_bytes());
     let offset = (hash[hash.len() - 1] & 0x0f) as usize;
-    let binary = u32::from_be_bytes([hash[offset], hash[offset + 1], hash[offset + 2], hash[offset + 3]])
-        & 0x7fff_ffff;
+    let binary = u32::from_be_bytes([
+        hash[offset],
+        hash[offset + 1],
+        hash[offset + 2],
+        hash[offset + 3],
+    ]) & 0x7fff_ffff;
     let code = binary % 10u32.pow(cfg.digits);
     format!("{code:0width$}", width = cfg.digits as usize)
 }
@@ -170,7 +179,11 @@ pub fn now(value: &str) -> Result<(String, u64, u64), String> {
         .duration_since(UNIX_EPOCH)
         .map_err(|e| e.to_string())?
         .as_secs();
-    Ok((code_at(&cfg, secs), cfg.period - secs % cfg.period, cfg.period))
+    Ok((
+        code_at(&cfg, secs),
+        cfg.period - secs % cfg.period,
+        cfg.period,
+    ))
 }
 
 #[cfg(test)]
@@ -178,7 +191,12 @@ mod tests {
     use super::*;
 
     fn rfc(algorithm: Algorithm, secret: &[u8]) -> Config {
-        Config { secret: secret.to_vec(), digits: 8, period: 30, algorithm }
+        Config {
+            secret: secret.to_vec(),
+            digits: 8,
+            period: 30,
+            algorithm,
+        }
     }
 
     #[test]
@@ -206,7 +224,8 @@ mod tests {
 
     #[test]
     fn parses_base32_key() {
-        let cfg = parse("6GI6 RG3J WY54 ESN2 EL5U 3HAZ WH6T VQBS BLRS 64FZ 7DRK 5Y7V 5HQU 7KYZ").unwrap();
+        let cfg =
+            parse("6GI6 RG3J WY54 ESN2 EL5U 3HAZ WH6T VQBS BLRS 64FZ 7DRK 5Y7V 5HQU 7KYZ").unwrap();
         assert_eq!(cfg.secret.len(), 35);
         assert_eq!(cfg.digits, 6);
         assert_eq!(code_at(&cfg, 0).len(), 6);
@@ -222,7 +241,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cfg.secret, b"12345678901234567890");
-        assert_eq!((cfg.digits, cfg.period, cfg.algorithm), (8, 60, Algorithm::Sha256));
+        assert_eq!(
+            (cfg.digits, cfg.period, cfg.algorithm),
+            (8, 60, Algorithm::Sha256)
+        );
     }
 
     #[test]

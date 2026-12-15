@@ -1,0 +1,65 @@
+/* Full-page template editor. */
+
+.template-editor {
+  width: 100%;
+  min-height: 320px;
+  font-family: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input);
+  outline: none;
+  resize: vertical;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.template-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.template-editor::placeholder {
+  color: var(--muted);
+}
+
+.template-page-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.template-page-head h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.template-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.template-fields {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 12px;
+}
+
+.template-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.template-form label > span {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.template-meta {
+  color: var(--muted);
+  font-size: 12px;
+}

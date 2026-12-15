@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { Item } from "../api";
+import { errorText, type Item } from "../../api";
+import { lineCount } from "../../lib/format";
 import CodeInput from "./CodeInput";
 
 interface Props {
@@ -32,7 +33,7 @@ export default function TemplateEditor({ initial, isNew, onSave, onCancel }: Pro
     try {
       await onSave(draft);
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
       setSaving(false);
     }
   };
@@ -49,8 +50,6 @@ export default function TemplateEditor({ initial, isNew, onSave, onCancel }: Pro
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
-
-  const lines = draft.value === "" ? 0 : draft.value.split("\n").length;
 
   return (
     <main className="manager template-page">
@@ -97,7 +96,7 @@ export default function TemplateEditor({ initial, isNew, onSave, onCancel }: Pro
 
         <div className="items-foot">
           <span className="template-meta">
-            {lines === 1 ? "1 line" : `${lines} lines`} · {draft.value.length} characters
+            {lineCount(draft.value)} · {draft.value.length} characters
           </span>
           <div className="save-area">
             {error && <span className="error inline">{error}</span>}

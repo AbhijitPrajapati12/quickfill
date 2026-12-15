@@ -20,14 +20,18 @@
 
 ## Why
 
-Applying to jobs means typing the same GitHub, LinkedIn and X links into form after form. Each time: open the browser, find the profile, copy the URL, come back, paste. QuickFill removes all of that.
+Some text you type again and again: your profile links on job applications, the same email reply, a login that wants a password and a 2FA code. Every time it's the same detour: open another app, find it, copy it, switch back, paste. For a 2FA code you also have to race the 30-second timer.
+
+QuickFill keeps all of it one keystroke away. Press a hotkey or type a short code in any text field, and the right text, template or live code is pasted for you.
 
 ## Features
 
 - **Hotkey popup.** Press your shortcut in any app and a small menu opens at the mouse pointer. Pick an item (arrow keys + Enter, type to search, or click) and it's pasted straight into the field you were typing in.
 - **Short codes.** Type `:gh`, `:li` or `:x` anywhere and it's replaced with the full value, like a text expander.
+- **Templates.** Keep longer text, such as an email or a list of links, and paste it the same way.
 - **2FA codes.** Add a site's two-factor secret key (or import its QR code from a screenshot) and QuickFill pastes the current 6-digit code, like an authenticator app.
 - **Password + 2FA.** For logins such as VPNs that want your password and code typed together, one shortcut pastes the password followed by the current code (`hunter2` + `481717` → `hunter2481717`).
+- **Move to another PC.** Export everything to a passphrase-protected file and import it on the new computer.
 - **Clipboard-safe.** Whatever you had copied is restored after each paste.
 - **Lives in the tray.** It can start with Windows, and short codes can be paused from the tray menu.
 - **Private.** Data stays on your PC, encrypted with Windows DPAPI (tied to your Windows account).
@@ -40,10 +44,17 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you: click 
 
 ## Usage
 
-1. Open QuickFill from the tray and add items: a label (`GitHub`), a value (your URL) and an optional short code (`:gh`). Click **Save**.
-2. For 2FA: when a site shows its two-factor QR code, open the **2FA codes** card and click **+ Add 2FA**. Then either paste the secret key (the "can't scan it?" text), or snip the QR with `Win+Shift+S` and press `Ctrl+V` in the row (or click **Import QR image** to pick a file). Check that the code shown matches what the site expects, then click **Save**.
-3. For a password plus a 2FA code in one field: in the **Password + 2FA** card, click **+ Add password + 2FA** and fill in the password and the 2FA secret the same way. Both are required.
-4. In any text field, press the popup shortcut (default `Ctrl+Alt+Space`; change it in Settings), or type a short code.
+1. Open QuickFill from the tray and click **+ Add**. Choose what to add:
+   - **Text or link**: a label (`GitHub`), a value (your URL) and an optional short code (`:gh`).
+   - **Template**: multi-line text such as an email, written on its own page.
+   - **2FA code**: when a site shows its two-factor QR code, either paste the secret key (the "can't scan it?" text), or snip the QR with `Win+Shift+S` and press `Ctrl+V` in the row (or click **Import QR image** to pick a file). Check that the code shown matches what the site expects.
+   - **Password + 2FA**: for a password plus a 2FA code in one field. Fill in the password and the 2FA secret the same way; both are required.
+2. Use the search box and the filter chips to find items, and the arrows to reorder them. Click **Save**.
+3. In any text field, press the popup shortcut (default `Ctrl+Alt+Space`; change it in Settings), or type a short code.
+
+### Moving to another PC
+
+On the old PC, click the **⋯** button next to the settings icon and choose **Export to file…**: pick a file location and a passphrase. On the new PC, choose **Import from file…** from the same menu (or use the welcome screen shown on first run), pick the file and enter the passphrase. Import can merge with your current items or replace them. The file holds your passwords and 2FA secrets, so keep it and its passphrase private.
 
 Short-code rules: every code starts with `:` (the field adds it for you, so you type just `gh`). After the `:` come 1–15 characters with no spaces. Codes must be unique, and no code may be the start of another (e.g. `:g` and `:gh` can't both exist). The `:` keeps codes from firing inside ordinary words, so `:gh` never expands while you type "high" or "though". Codes saved without a `:` in older versions get one added automatically.
 
@@ -57,7 +68,20 @@ Short-code rules: every code starts with `:` (the field adds it for you, so you 
 
 ## Build from source
 
-Requirements: Windows 10/11, [Node.js](https://nodejs.org) + [pnpm](https://pnpm.io), [Rust](https://rustup.rs) (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**.
+### Prerequisites
+
+Install these first (the versions are what CI and the maintainer use):
+
+| Tool | Version | Get it |
+| --- | --- | --- |
+| Windows | 10 or 11 (x64) | |
+| [Node.js](https://nodejs.org) | 22 or newer | `node -v` to check |
+| [pnpm](https://pnpm.io/installation) | 12 or newer | `pnpm -v` to check |
+| [Rust](https://rustup.rs) | stable, **MSVC** toolchain | `rustc -V` to check |
+| Visual Studio Build Tools | with **Desktop development with C++** | [download](https://visualstudio.microsoft.com/visual-cpp-build-tools/) |
+| WebView2 runtime | already included in Windows 10/11 | |
+
+### Run it
 
 ```bash
 pnpm install
@@ -79,18 +103,11 @@ Add `--dry-run` to preview without changing anything, or `--no-push` to commit a
 
 ## Tech
 
-Tauri v2 (Rust) + React + TypeScript. The Win32 APIs (via the `windows` crate) handle the popup placement, focus restore, `SendInput` paste, the low-level keyboard hook and DPAPI encryption.
+Tauri v2 (Rust) + React + TypeScript. The Win32 APIs (via the `windows` crate) handle the popup placement, focus restore, `SendInput` paste, the low-level keyboard hook and DPAPI encryption. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
 
-| Path | Purpose |
-| --- | --- |
-| `src/manager/` | Main window: items and settings |
-| `src/picker/` | Hotkey popup |
-| `src-tauri/src/picker.rs` | Places the popup at the mouse pointer |
-| `src-tauri/src/paste.rs` | Clipboard swap, focus restore, Ctrl+V |
-| `src-tauri/src/expander.rs` | Short codes (keyboard hook) |
-| `src-tauri/src/store.rs`, `crypto.rs` | Encrypted storage and validation |
-| `src-tauri/src/totp.rs` | 2FA code generation (RFC 6238) |
-| `src/manager/TwoFactor.tsx`, `qr.ts` | 2FA and Password + 2FA cards, QR import |
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](docs/CONTRIBUTING.md). To report a security problem, see [SECURITY.md](docs/SECURITY.md).
 
 ## License
 

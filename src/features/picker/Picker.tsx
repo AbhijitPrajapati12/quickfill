@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
-import { api, isSecretKind, type Item, type Snapshot } from "../api";
+import { api, onPickerOpen, type Item, type ItemKind } from "../../api";
+import { matchesQuery } from "../../lib/items";
+
+const TAGS: Partial<Record<ItemKind, string>> = {
+  template: "template",
+  totp: "2FA",
+  passwordTotp: "pass+2FA",
+};
 
 export default function Picker() {
   const [items, setItems] = useState<Item[]>([]);
@@ -12,8 +18,8 @@ export default function Picker() {
   useEffect(() => {
     api.getData().then((s) => setItems(s.items));
     // Rust sends fresh items every time the hotkey opens the picker.
-    const unlisten = listen<Snapshot>("picker:open", ({ payload }) => {
-      setItems(payload.items);
+    const unlisten = onPickerOpen(({ items }) => {
+      setItems(items);
       setQuery("");
       setSelected(0);
       requestAnimationFrame(() => inputRef.current?.focus());
@@ -21,22 +27,12 @@ export default function Picker() {
     const refocus = () => inputRef.current?.focus();
     window.addEventListener("focus", refocus);
     return () => {
-      unlisten.then((f) => f());
+      unlisten();
       window.removeEventListener("focus", refocus);
     };
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
-        i.label.toLowerCase().includes(q) ||
-        // Never match against a password or 2FA secret.
-        (!isSecretKind(i.kind) && i.value.toLowerCase().includes(q)) ||
-        (i.code ?? "").toLowerCase().includes(q),
-    );
-  }, [items, query]);
+  const filtered = useMemo(() => items.filter((item) => matchesQuery(item, query)), [items, query]);
 
   useEffect(() => {
     listRef.current
@@ -72,23 +68,21 @@ export default function Picker() {
     <div className="picker" onKeyDown={onKeyDown}>
       <div className="picker-search">
         <input
-        ref={inputRef}
-        aria-label="Search items"
-        placeholder="Search…"
-        value={query}
-        autoFocus
-        spellCheck={false}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setSelected(0);
-        }}
+          ref={inputRef}
+          aria-label="Search items"
+          placeholder="Search…"
+          value={query}
+          autoFocus
+          spellCheck={false}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelected(0);
+          }}
         />
       </div>
       {filtered.length === 0 ? (
         <div className="picker-empty">
-          {items.length === 0
-            ? "No items yet. Add some from the tray."
-            : "No matches"}
+          {items.length === 0 ? "No items yet. Add some from the tray." : "No matches"}
         </div>
       ) : (
         <ul className="picker-list" ref={listRef}>
@@ -104,9 +98,7 @@ export default function Picker() {
               }}
             >
               <span className="picker-label">{item.label}</span>
-              {item.kind === "template" && <span className="picker-tag">template</span>}
-              {item.kind === "totp" && <span className="picker-tag">2FA</span>}
-              {item.kind === "passwordTotp" && <span className="picker-tag">pass+2FA</span>}
+              {item.kind && TAGS[item.kind] && <span className="picker-tag">{TAGS[item.kind]}</span>}
             </li>
           ))}
         </ul>

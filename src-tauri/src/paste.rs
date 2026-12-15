@@ -26,7 +26,12 @@ pub fn paste_text(text: &str) -> Result<(), String> {
         .map_err(|e| format!("Couldn't set clipboard: {e}"))?;
 
     wait_for_modifiers_released();
-    send_keys(&[(VK_CONTROL, false), (VK_V, false), (VK_V, true), (VK_CONTROL, true)]);
+    send_keys(&[
+        (VK_CONTROL, false),
+        (VK_V, false),
+        (VK_V, true),
+        (VK_CONTROL, true),
+    ]);
 
     sleep(RESTORE_DELAY);
     if let Some(previous) = previous {
@@ -105,7 +110,11 @@ fn send_keys(keys: &[(VIRTUAL_KEY, bool)]) {
                 ki: KEYBDINPUT {
                     wVk: vk,
                     wScan: 0,
-                    dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) },
+                    dwFlags: if up {
+                        KEYEVENTF_KEYUP
+                    } else {
+                        KEYBD_EVENT_FLAGS(0)
+                    },
                     time: 0,
                     dwExtraInfo: 0,
                 },

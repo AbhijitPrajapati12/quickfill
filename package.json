@@ -4,6 +4,9 @@
   "version": "0.3.0",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "//": {
     "app:dev": "Run the app in development mode (same as: pnpm tauri dev)",
     "app:build": "Build the installer into src-tauri/target/release/bundle/nsis/ (same as: pnpm tauri build)",
@@ -13,6 +16,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "tsc && vite build",
     "tauri": "tauri",
     "app:dev": "tauri dev",
@@ -23,6 +27,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.1",
+    "@tauri-apps/plugin-dialog": "~2.8.4",
     "jsqr": "^1.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

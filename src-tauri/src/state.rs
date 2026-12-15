@@ -1,3 +1,5 @@
+//! Shared application state, and the snapshot of it that the UI receives.
+
 use std::path::PathBuf;
 use std::sync::atomic::AtomicIsize;
 use std::sync::Mutex;

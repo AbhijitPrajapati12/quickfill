@@ -6,3 +6,6 @@ src-tauri/gen/
 dev.log
 .env
 .env.*
+
+# Rendered intro video, stills and music
+promo/out/

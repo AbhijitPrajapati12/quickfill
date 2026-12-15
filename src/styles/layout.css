@@ -1,0 +1,75 @@
+/* Page frame shared by every manager page: container, header and cards. */
+
+.manager {
+  /* Fills the window at any size. */
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  margin: 0 auto;
+  padding: 24px clamp(24px, 3vw, 56px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.header-text {
+  min-width: 0;
+}
+
+.subtitle {
+  text-wrap: balance;
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+/* Each half of the hint wraps as one piece. */
+.subtitle > span {
+  display: inline-block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+button.icon-button {
+  display: flex;
+  padding: 8px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+}

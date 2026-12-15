@@ -21,7 +21,9 @@ const OFFSET: i32 = 6;
 
 /// Hotkey handler: opens the picker, or closes it if it's already open.
 pub fn toggle(app: &AppHandle) {
-    let Some(picker) = app.get_webview_window("picker") else { return };
+    let Some(picker) = app.get_webview_window("picker") else {
+        return;
+    };
     if picker.is_visible().unwrap_or(false) {
         close(app);
         return;
@@ -29,7 +31,9 @@ pub fn toggle(app: &AppHandle) {
 
     let state = app.state::<AppState>();
     let foreground = unsafe { GetForegroundWindow() };
-    state.prev_hwnd.store(foreground.0 as isize, Ordering::SeqCst);
+    state
+        .prev_hwnd
+        .store(foreground.0 as isize, Ordering::SeqCst);
 
     let (x, y, w, h) = placement();
     let _ = picker.set_position(PhysicalPosition::new(x, y));

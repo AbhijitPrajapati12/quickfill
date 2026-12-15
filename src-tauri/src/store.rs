@@ -60,6 +60,10 @@ pub struct Settings {
     pub autostart: bool,
     #[serde(default = "default_true")]
     pub codes_enabled: bool,
+    /// False until the first-run welcome screen is answered (imported or
+    /// skipped). Files saved before this existed count as done.
+    #[serde(default = "default_true")]
+    pub onboarded: bool,
 }
 
 fn default_true() -> bool {
@@ -89,6 +93,7 @@ impl Default for Data {
                 hotkey: DEFAULT_HOTKEY.into(),
                 autostart: false,
                 codes_enabled: true,
+                onboarded: false,
             },
         }
     }
@@ -193,7 +198,12 @@ pub fn normalize(items: Vec<Item>) -> Vec<Item> {
 /// spaces, unique, and no code may be the start of another (it would always
 /// fire first).
 pub fn validate(items: &[Item]) -> Result<(), String> {
-    let mut seen = HashSet::new();
+    validate_fields(items)?;
+    validate_codes(items)
+}
+
+/// The per-item checks of [`validate`]: labels and secrets, not short codes.
+pub fn validate_fields(items: &[Item]) -> Result<(), String> {
     for item in items {
         if item.label.is_empty() {
             return Err("Every item needs a label.".into());
@@ -208,9 +218,19 @@ pub fn validate(items: &[Item]) -> Result<(), String> {
             totp::parse(item.secret.as_deref().unwrap_or_default())
                 .map_err(|e| format!("{}: {e}", item.label))?;
         }
+    }
+    Ok(())
+}
+
+fn validate_codes(items: &[Item]) -> Result<(), String> {
+    let mut seen = HashSet::new();
+    for item in items {
         let Some(code) = &item.code else { continue };
         let Some(rest) = code.strip_prefix(CODE_PREFIX) else {
-            return Err(format!("{}: short code must start with {CODE_PREFIX}", item.label));
+            return Err(format!(
+                "{}: short code must start with {CODE_PREFIX}",
+                item.label
+            ));
         };
         let len = rest.chars().count();
         if !(1..=15).contains(&len) {
@@ -337,7 +357,10 @@ mod tests {
         let codes: Vec<_> = items.iter().map(|i| i.code.as_deref()).collect();
         // "li" stays as it was because ":li" is already taken; the user renames one.
         assert_eq!(codes, [Some(":gh"), Some("li"), Some(":li"), None]);
-        assert!(!migrate_codes(&mut items[..1]), "already prefixed codes are left alone");
+        assert!(
+            !migrate_codes(&mut items[..1]),
+            "already prefixed codes are left alone"
+        );
     }
 
     #[test]

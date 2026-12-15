@@ -1,0 +1,8 @@
+# Normalize line endings so diffs stay clean across editors and operating systems.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.bmp binary
+*.mp3 binary
+*.mp4 binary

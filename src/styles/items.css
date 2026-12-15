@@ -1,0 +1,286 @@
+/* The items page: list grid, rows, search toolbar, add dialog. */
+
+.items-head,
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 110px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.items-head {
+  padding: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.item-row {
+  padding: 4px 0;
+}
+
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.row-actions button {
+  width: 32px;
+  padding: 6px 0;
+}
+
+.empty {
+  padding: 16px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.items-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.save-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-block {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Short-code field: a fixed ":" sits inside the input, before what the user types. */
+.code-input {
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+
+.code-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.code-prefix {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "Cascadia Code", Consolas, monospace;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.code-field .code-input {
+  padding-left: 20px;
+}
+
+.template-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 10px;
+  text-align: left;
+  background: var(--input);
+}
+
+.template-preview {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.template-lines {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The "Edit" chip at the end of a template or 2FA value cell. */
+.cell-action {
+  flex-shrink: 0;
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.cell-action:hover:not(:disabled),
+button.cell-action.active,
+.template-summary:hover .cell-action {
+  border-color: var(--accent);
+}
+
+button.cell-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kind-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Add dialog ---------- */
+
+.add-dialog {
+  max-width: 520px;
+}
+
+.add-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  text-align: left;
+  background: var(--input);
+}
+
+.add-option:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.add-option-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.add-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.add-option-name {
+  font-weight: 600;
+}
+
+.add-option-desc {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Search and filters ---------- */
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search {
+  position: relative;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  padding-left: 32px;
+  padding-right: 30px;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.search-clear:hover {
+  color: var(--text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chip:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chip-count {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+}
+
+.search-row .search {
+  flex: 1;
+}
+
+.add-button {
+  flex-shrink: 0;
+  padding: 7px 18px;
+}
