@@ -1,4 +1,4 @@
 - To release, run `pnpm release <x.y.z|patch|minor|major>`; it bumps versions, commits, tags and pushes.
 - Use `pnpm` for installs and scripts, and run `pnpm app:dev` or `pnpm app:build` from PowerShell or a Developer prompt.
-- Run `pnpm app:dev` and `pnpm app:build` from PowerShell or a Developer prompt so the MSVC linker is found.
 - Never add Claude as a co-author in commit messages: no `Co-Authored-By: Claude ...` trailer or similar attribution lines.
+- Read `docs/ARCHITECTURE.md` before changing code: it explains where things live and how the UI and Rust backend communicate. Keep it updated when you move files or add modules.

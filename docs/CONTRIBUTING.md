@@ -13,7 +13,7 @@ pnpm app:dev
 
 Run the app commands from PowerShell or a Developer prompt so the MSVC linker is found (Git Bash can pick up the wrong `link.exe`).
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first: it explains where things live.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) first: it explains where things live.
 
 ## Before you open a pull request
 

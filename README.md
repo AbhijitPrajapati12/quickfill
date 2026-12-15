@@ -107,7 +107,7 @@ Tauri v2 (Rust) + React + TypeScript. The Win32 APIs (via the `windows` crate) h
 
 ## Contributing
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+Contributions are welcome: see [CONTRIBUTING.md](docs/CONTRIBUTING.md). To report a security problem, see [SECURITY.md](docs/SECURITY.md).
 
 ## License
 
