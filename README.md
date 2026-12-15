@@ -54,7 +54,7 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you: click 
 
 ### Moving to another PC
 
-Open **Settings** (the gear icon) and use **Export** on the old PC: pick a file location and a passphrase. On the new PC, use **Import** in Settings (or on the welcome screen shown on first run), choose the file and enter the passphrase. Import can merge with your current items or replace them. The file holds your passwords and 2FA secrets, so keep it and its passphrase private.
+On the old PC, click the **⋯** button next to the settings icon and choose **Export to file…**: pick a file location and a passphrase. On the new PC, choose **Import from file…** from the same menu (or use the welcome screen shown on first run), pick the file and enter the passphrase. Import can merge with your current items or replace them. The file holds your passwords and 2FA secrets, so keep it and its passphrase private.
 
 Short-code rules: every code starts with `:` (the field adds it for you, so you type just `gh`). After the `:` come 1–15 characters with no spaces. Codes must be unique, and no code may be the start of another (e.g. `:g` and `:gh` can't both exist). The `:` keeps codes from firing inside ordinary words, so `:gh` never expands while you type "high" or "though". Codes saved without a `:` in older versions get one added automatically.
 

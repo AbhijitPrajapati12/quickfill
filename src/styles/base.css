@@ -40,6 +40,18 @@ input[type="password"]:focus {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* WebView2 adds its own reveal icon to password fields; the app has its own buttons. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Radios and checkboxes use the app accent instead of the browser blue. */
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
 button {
   padding: 7px 14px;
   border: 1px solid var(--border);

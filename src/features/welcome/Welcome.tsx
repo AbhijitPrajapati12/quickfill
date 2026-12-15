@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, errorText, type Snapshot } from "../../api";
-import Transfer from "../settings/Transfer";
+import ImportDialog from "../transfer/ImportDialog";
 
 interface Props {
   /** Called with the new data after an import (which also ends the welcome screen). */
@@ -12,6 +12,7 @@ interface Props {
 /** Shown the first time QuickFill runs: bring your data from another PC, or start fresh. */
 export default function Welcome({ onImported, onSkipped }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const skip = async () => {
     try {
@@ -35,13 +36,18 @@ export default function Welcome({ onImported, onSkipped }: Props) {
           Import the file you exported from QuickFill there, and all your items, passwords and 2FA codes come
           across. You'll need the passphrase you chose when exporting.
         </p>
-        <Transfer variant="welcome" onImported={onImported} />
+        <div className="welcome-import">
+          <button className="primary big" onClick={() => setImporting(true)}>
+            Import from a file
+          </button>
+        </div>
       </div>
 
       <button className="welcome-skip" onClick={skip}>
         Skip, I'm starting fresh
       </button>
       {error && <div className="error">{error}</div>}
+      {importing && <ImportDialog welcome onClose={() => setImporting(false)} onDone={(snapshot) => onImported(snapshot)} />}
     </main>
   );
 }

@@ -27,14 +27,15 @@ Both windows load the same bundle; `src/main.tsx` picks the UI from the window l
 | `components/` | Generic UI pieces reused by several features: `Modal`, `PasswordField`, `BusyButton`, icons. |
 | `features/manager/` | `ManagerApp`: loads the data and switches between pages. |
 | `features/items/` | The items page: list, rows per kind, search and filters, add dialog, template editor. Hooks: `useItemsEditor` (unsaved edits), `useItemFilter`, `useTotpPreviews`. |
-| `features/settings/` | Settings page, shortcut recorder, export and import dialogs. |
+| `features/settings/` | Settings page and shortcut recorder. |
+| `features/transfer/` | The "⋯" menu in the main header and the export and import dialogs (also used by the welcome screen). |
 | `features/welcome/` | First-run screen (import or start fresh). |
 | `features/picker/` | The hotkey popup. |
 | `styles/` | Plain CSS split by area; `index.css` lists the files in cascade order. |
 
 Rules of thumb:
 
-- A feature folder may import from `api/`, `lib/` and `components/`, and a feature may import another feature only when it embeds it (the welcome screen embeds the import dialog).
+- A feature folder may import from `api/`, `lib/` and `components/`, and a feature may import another feature only when it embeds it (the welcome screen embeds the import dialog from `features/transfer/`).
 - Components never call `invoke` directly; they go through `api/`.
 - Anything that can be a pure function goes in `lib/` so it is easy to test.
 

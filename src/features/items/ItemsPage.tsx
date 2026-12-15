@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Item, ItemKind } from "../../api";
+import type { Item, ItemKind, Snapshot } from "../../api";
 import { newItem } from "../../lib/items";
 import AddDialog from "./AddDialog";
 import ItemsHeader from "./ItemsHeader";
@@ -16,16 +16,20 @@ interface Props {
   editor: ItemsEditor;
   filter: ItemFilter;
   onOpenSettings: () => void;
+  /** Called with the new data after an import. */
+  onImported: (snapshot: Snapshot) => void;
   /** Opens the full-page template editor. */
   onEditTemplate: (item: Item, isNew: boolean) => void;
 }
 
 /** The main page: search and filters, the ordered list of all items, and Save. */
-export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onEditTemplate }: Props) {
+export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onImported, onEditTemplate }: Props) {
   const { items, dirty, saved, error, update, append, remove, swap, save } = editor;
   const { visible } = filter;
   const previews = useTotpPreviews(items);
   const [adding, setAdding] = useState(false);
+  // Confirmation of the last export or import, shown under the header.
+  const [notice, setNotice] = useState<string | null>(null);
   // The item just added, so its label can be focused and scrolled into view.
   const [focusId, setFocusId] = useState<string | null>(null);
 
@@ -73,7 +77,16 @@ export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onEd
 
   return (
     <main className="manager">
-      <ItemsHeader hotkey={hotkey} onOpenSettings={onOpenSettings} />
+      <ItemsHeader hotkey={hotkey} onOpenSettings={onOpenSettings} onImported={onImported} onNotice={setNotice} />
+
+      {notice && (
+        <div className="notice" role="status">
+          <span>{notice}</span>
+          <button className="subtle" aria-label="Dismiss" title="Dismiss" onClick={() => setNotice(null)}>
+            ✕
+          </button>
+        </div>
+      )}
 
       <section className="card">
         <ItemsToolbar

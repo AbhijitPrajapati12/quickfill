@@ -31,6 +31,15 @@ export const GearIcon = (props: IconProps) => (
   </Icon>
 );
 
+/** Three dots in a row, for a "more actions" menu. */
+export const MoreIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="5" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="19" cy="12" r="1.2" fill="currentColor" />
+  </Icon>
+);
+
 export const SearchIcon = (props: IconProps) => (
   <Icon size={16} strokeWidth={2} {...props}>
     <circle cx="11" cy="11" r="7" />

@@ -48,7 +48,6 @@ export default function ManagerApp() {
         <SettingsPage
           snapshot={snapshot}
           onUpdate={setSnapshot}
-          onImported={imported}
           onClose={() => setView({ name: "items" })}
         />
       );
@@ -72,6 +71,7 @@ export default function ManagerApp() {
           editor={editor}
           filter={filter}
           onOpenSettings={() => setView({ name: "settings" })}
+          onImported={imported}
           onEditTemplate={(item, isNew) => setView({ name: "template", item, isNew })}
         />
       );

@@ -45,17 +45,6 @@
   font-size: 12px;
 }
 
-.transfer-actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: 8px;
-}
-
-.transfer-message {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .file-pick {
   display: flex;
   align-items: center;

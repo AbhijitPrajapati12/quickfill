@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { api, errorText, type Snapshot } from "../../api";
 import HotkeyRecorder from "./HotkeyRecorder";
-import Transfer from "./Transfer";
 
 interface Props {
   snapshot: Snapshot;
   onUpdate: (s: Snapshot) => void;
-  onImported: (s: Snapshot) => void;
   onClose: () => void;
 }
 
-export default function SettingsPage({ snapshot, onUpdate, onImported, onClose }: Props) {
+export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
   const { settings, hotkeyError } = snapshot;
   const [error, setError] = useState<string | null>(null);
 
@@ -70,7 +68,6 @@ export default function SettingsPage({ snapshot, onUpdate, onImported, onClose }
           />
         </label>
 
-        <Transfer onImported={onImported} />
         {(error ?? hotkeyError) && <div className="error">{error ?? hotkeyError}</div>}
       </section>
     </main>
