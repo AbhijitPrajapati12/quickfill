@@ -20,7 +20,9 @@
 
 ## Why
 
-Applying to jobs means typing the same GitHub, LinkedIn and X links into form after form. Each time: open the browser, find the profile, copy the URL, come back, paste. QuickFill removes all of that.
+Some text you type again and again: your profile links on job applications, the same email reply, a login that wants a password and a 2FA code. Every time it's the same detour: open another app, find it, copy it, switch back, paste. For a 2FA code you also have to race the 30-second timer.
+
+QuickFill keeps all of it one keystroke away. Press a hotkey or type a short code in any text field, and the right text, template or live code is pasted for you.
 
 ## Features
 
@@ -66,7 +68,20 @@ Short-code rules: every code starts with `:` (the field adds it for you, so you 
 
 ## Build from source
 
-Requirements: Windows 10/11, [Node.js](https://nodejs.org) + [pnpm](https://pnpm.io), [Rust](https://rustup.rs) (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**.
+### Prerequisites
+
+Install these first (the versions are what CI and the maintainer use):
+
+| Tool | Version | Get it |
+| --- | --- | --- |
+| Windows | 10 or 11 (x64) | |
+| [Node.js](https://nodejs.org) | 22 or newer | `node -v` to check |
+| [pnpm](https://pnpm.io/installation) | 12 or newer | `pnpm -v` to check |
+| [Rust](https://rustup.rs) | stable, **MSVC** toolchain | `rustc -V` to check |
+| Visual Studio Build Tools | with **Desktop development with C++** | [download](https://visualstudio.microsoft.com/visual-cpp-build-tools/) |
+| WebView2 runtime | already included in Windows 10/11 | |
+
+### Run it
 
 ```bash
 pnpm install

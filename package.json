@@ -4,6 +4,9 @@
   "version": "0.3.0",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "//": {
     "app:dev": "Run the app in development mode (same as: pnpm tauri dev)",
     "app:build": "Build the installer into src-tauri/target/release/bundle/nsis/ (same as: pnpm tauri build)",

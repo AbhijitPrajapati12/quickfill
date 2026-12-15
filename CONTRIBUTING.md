@@ -4,7 +4,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
 ## Set up
 
-Requirements: Windows 10/11, [Node.js](https://nodejs.org) 22+, [pnpm](https://pnpm.io), [Rust](https://rustup.rs) (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**.
+Requirements: Windows 10/11, [Node.js](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 12+, [Rust](https://rustup.rs) stable (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**. The README lists them with download links.
 
 ```powershell
 pnpm install
