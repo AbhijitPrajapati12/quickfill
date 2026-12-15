@@ -105,19 +105,6 @@ Add `--dry-run` to preview without changing anything, or `--no-push` to commit a
 
 Tauri v2 (Rust) + React + TypeScript. The Win32 APIs (via the `windows` crate) handle the popup placement, focus restore, `SendInput` paste, the low-level keyboard hook and DPAPI encryption. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
 
-| Path | Purpose |
-| --- | --- |
-| `src/api/` | Typed wrappers for every Rust command and event |
-| `src/features/` | UI by feature: `items`, `settings`, `welcome`, `picker`, `manager` |
-| `src/components/`, `src/lib/` | Shared UI pieces and pure helpers |
-| `src/styles/` | CSS, split by area |
-| `src-tauri/src/commands/` | Commands called from the UI |
-| `src-tauri/src/store.rs`, `crypto.rs` | Encrypted storage and validation |
-| `src-tauri/src/transfer.rs` | Export and import files |
-| `src-tauri/src/expander.rs` | Short codes (keyboard hook) |
-| `src-tauri/src/paste.rs`, `picker.rs` | Clipboard paste and the popup |
-| `src-tauri/src/totp.rs` | 2FA code generation (RFC 6238) |
-
 ## Contributing
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
