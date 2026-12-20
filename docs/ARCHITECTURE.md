@@ -69,3 +69,19 @@ Writes go to a copy of the data first and replace the in-memory state only after
 - `data.bin` in the app data folder is encrypted with Windows DPAPI, so it opens only for the same Windows user on the same PC.
 - An export is a JSON envelope encrypted with AES-256-GCM using a key derived from the user's passphrase (PBKDF2-HMAC-SHA256, 600,000 iterations). It carries the items only, not the settings.
 - Import either merges (same id: the imported item wins; a short code that clashes is dropped from the imported item) or replaces everything.
+
+## Android app (`android/`)
+
+A separate native Kotlin app (Gradle, no shared code with the Tauri build). Android doesn't let apps add
+buttons to other keyboards, so it ships its own input method. See [android/README.md](../android/README.md).
+
+| Path (under `android/app/src/main/java/com/quickfill/app/`) | Purpose |
+| --- | --- |
+| `core/Totp.kt` | Port of `totp.rs`; the unit tests use the same vectors. Keep the two in step. |
+| `core/Item.kt` | Item model with the same JSON shape as `store::Item`, plus `output()` (what gets inserted). |
+| `core/ExportFile.kt` | Reads (and writes) the desktop export format from `transfer.rs`; merge follows `transfer::combine` (same id: imported wins). |
+| `data/ItemStore.kt` | Items as JSON encrypted with an AES-256-GCM key in the Android Keystore; shared by the app and the keyboard. |
+| `ime/QuickFillKeyboardService.kt` | The `InputMethodService`: item chips inserted with `commitText`, live 2FA codes, switch-back, space, delete and enter keys. |
+| `ui/` | `MainActivity` (keyboard setup steps, item list, import), `EditItemActivity`, `QrImage` (ZXing QR decode from an image). |
+
+CI: `.github/workflows/android.yml` runs the unit tests and uploads a debug APK.

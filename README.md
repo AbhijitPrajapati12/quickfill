@@ -58,6 +58,10 @@ On the old PC, click the **⋯** button next to the settings icon and choose **E
 
 Short-code rules: every code starts with `:` (the field adds it for you, so you type just `gh`). After the `:` come 1–15 characters with no spaces. Codes must be unique, and no code may be the start of another (e.g. `:g` and `:gh` can't both exist). The `:` keeps codes from firing inside ordinary words, so `:gh` never expands while you type "high" or "though". Codes saved without a `:` in older versions get one added automatically.
 
+## Android
+
+An Android version lives in [`android/`](android/README.md): its own small keyboard that shows your saved items as tap-to-insert chips (links, templates, live 2FA codes and password + 2FA), and imports the Windows export file. See [android/README.md](android/README.md) to install the APK and set up the keyboard.
+
 ## Known limitations
 
 - Pasting and short codes don't work inside apps running as Administrator (Windows blocks simulated input there).
