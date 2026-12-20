@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { errorText, type Item } from "../../api";
 import { lineCount } from "../../lib/format";
+import { shortcutKey } from "../../lib/platform";
 import CodeInput from "./CodeInput";
 
 interface Props {
@@ -40,7 +41,7 @@ export default function TemplateEditor({ initial, isNew, onSave, onCancel }: Pro
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key.toLowerCase() === "s") {
+      if (shortcutKey(e) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (!saving) save();
       } else if (e.key === "Escape" && !changed) {

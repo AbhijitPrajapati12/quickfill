@@ -1,5 +1,8 @@
-/** Shows "Super" (the shortcut plugin's name for the Windows key) as "Win". */
-export const displayHotkey = (accel: string) => accel.replace(/Super/g, "Win");
+import { isMac } from "./platform";
+
+/** Shows "Super" (the shortcut plugin's name for the Windows/Command key) as "Win", or as "Cmd" (and "Alt" as "Option") on macOS. */
+export const displayHotkey = (accel: string) =>
+  isMac ? accel.replace(/Super/g, "Cmd").replace(/Alt/g, "Option") : accel.replace(/Super/g, "Win");
 
 /** Maps `KeyboardEvent.code` to the shortcut plugin's key names, or null if unsupported. */
 export function keyName(code: string): string | null {

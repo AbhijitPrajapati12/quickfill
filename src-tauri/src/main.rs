@@ -1,11 +1,11 @@
 //! QuickFill: paste saved links, snippets and 2FA codes with a hotkey or a short code.
 //!
 //! The React UI in `../src` talks to this side only through the commands in
-//! [`commands`]. Everything else is Windows plumbing: the keyboard hook
-//! ([`expander`]), clipboard paste ([`paste`]), the popup ([`picker`]) and
-//! encrypted storage ([`store`], [`crypto`]).
+//! [`commands`]. Everything else is OS plumbing (Windows and macOS): the
+//! keyboard listener ([`expander`]), clipboard paste ([`paste`]), the popup
+//! ([`picker`]) and encrypted storage ([`store`], [`crypto`]).
 
-// Hide the console window in release builds.
+// Hide the console window in release builds (Windows only; ignored elsewhere).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;

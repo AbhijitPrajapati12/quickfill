@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { displayHotkey, keyName } from "../../lib/hotkey";
+import { isMac } from "../../lib/platform";
 
 interface Props {
   value: string;
@@ -27,7 +28,11 @@ export default function HotkeyRecorder({ value, onChange }: Props) {
         return;
       }
       if (!e.ctrlKey && !e.altKey && !e.metaKey) {
-        setHint("Include Ctrl, Alt or Win so it doesn't clash with normal typing.");
+        setHint(
+          isMac
+            ? "Include Cmd, Ctrl or Option so it doesn't clash with normal typing."
+            : "Include Ctrl, Alt or Win so it doesn't clash with normal typing.",
+        );
         return;
       }
       const parts = [

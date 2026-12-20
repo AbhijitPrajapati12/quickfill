@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, errorText, type Snapshot } from "../../api";
+import { isMac } from "../../lib/platform";
 import HotkeyRecorder from "./HotkeyRecorder";
 
 interface Props {
@@ -57,8 +58,10 @@ export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
 
         <label className="setting">
           <div>
-            <div className="setting-title">Start with Windows</div>
-            <div className="setting-desc">Launch quietly into the tray when you sign in.</div>
+            <div className="setting-title">{isMac ? "Open at login" : "Start with Windows"}</div>
+            <div className="setting-desc">
+              Launch quietly into the {isMac ? "menu bar" : "tray"} when you sign in.
+            </div>
           </div>
           <input
             type="checkbox"

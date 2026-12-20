@@ -42,6 +42,17 @@ QuickFill keeps all of it one keystroke away. Press a hotkey or type a short cod
 Download `QuickFill_x.y.z_x64-setup.exe` from [Releases](../../releases) and run it.
 The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info → Run anyway**.
 
+### macOS (beta)
+
+A macOS build is in testing on the `macos-support` branch. It isn't released yet and hasn't been tested much on a real Mac.
+
+1. Open the [macOS build workflow](../../actions/workflows/macos.yml), click the latest green run and download the **QuickFill-macos-universal** artifact (works on Apple Silicon and Intel). Unzip it and open the `.dmg`.
+2. Drag **QuickFill** into Applications.
+3. The app isn't signed or notarized, so the first time, right-click it and choose **Open**, then **Open** again. On macOS 15 or later, if there's no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app "is damaged", run `xattr -cr /Applications/QuickFill.app` in Terminal and try again.
+4. When asked, allow QuickFill in **System Settings → Privacy & Security → Accessibility**. Pasting and short codes need this permission. After you allow it, turn **Short codes** off and on again in Settings, or quit and reopen QuickFill.
+
+On a Mac, QuickFill lives in the menu bar (no Dock icon), the default popup shortcut is `Cmd+Shift+Space`, and your data is encrypted with a key stored in your login Keychain. macOS may ask once for permission to use that Keychain key; choose **Always Allow**. Each new unsigned build counts as a new app, so you may need to allow Accessibility again after updating.
+
 ## Usage
 
 1. Open QuickFill from the tray and click **+ Add**. Choose what to add:

@@ -1,4 +1,4 @@
-//! The saved items and settings, persisted as DPAPI-encrypted JSON.
+//! The saved items and settings, persisted as encrypted JSON (see [`crypto`]).
 
 use std::collections::HashSet;
 use std::fs;
@@ -8,7 +8,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::{crypto, totp};
 
+#[cfg(not(target_os = "macos"))]
 pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+Space";
+/// Ctrl+Option+Space switches input sources on many Macs, so use Cmd+Shift+Space.
+#[cfg(target_os = "macos")]
+pub const DEFAULT_HOTKEY: &str = "Super+Shift+Space";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

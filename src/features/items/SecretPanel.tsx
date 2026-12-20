@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { Item } from "../../api";
 import { secretOf } from "../../lib/items";
+import { isMac } from "../../lib/platform";
 import type { Preview } from "./useTotpPreviews";
 
 interface Props {
@@ -62,8 +63,17 @@ export default function SecretPanel({ item, preview, error, onChange, onImportQr
         ) : (
           <>
             {withPassword && "Both are required. "}
-            Tip: snip the site's QR code with <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, then press{" "}
-            <kbd>Ctrl</kbd>+<kbd>V</kbd> here.
+            {isMac ? (
+              <>
+                Tip: copy the site's QR code with <kbd>Cmd</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>,
+                then press <kbd>Cmd</kbd>+<kbd>V</kbd> here.
+              </>
+            ) : (
+              <>
+                Tip: snip the site's QR code with <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, then press{" "}
+                <kbd>Ctrl</kbd>+<kbd>V</kbd> here.
+              </>
+            )}
           </>
         )}
       </p>

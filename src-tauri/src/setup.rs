@@ -12,18 +12,29 @@ use crate::state::AppState;
 use crate::window::show_main;
 use crate::{expander, hotkey, store, tray};
 
-/// Passed by the Windows Run-key entry so we know to start quietly in the tray.
+/// Passed by the autostart entry (the Windows Run key, or the macOS Launch
+/// Agent) so we know to start quietly in the tray.
 pub const AUTOSTART_FLAG: &str = "--autostart";
 
 pub fn init(app: &mut App) -> Result<(), Box<dyn Error>> {
+    // macOS: live in the menu bar only, with no Dock icon (like LSUIElement).
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
     let handle = app.handle().clone();
     let path = app.path().app_data_dir()?.join("data.bin");
     let (mut data, first_run) = store::load(&path);
     // Codes saved before ":" was required get it added (and saved below).
     let migrated = store::migrate_codes(&mut data.items);
 
-    // The Run key is the source of truth for start-with-Windows.
+    // The Run key (Windows) or Launch Agent (macOS) is the source of truth
+    // for start-at-login.
     data.settings.autostart = handle.autolaunch().is_enabled().unwrap_or(false);
+
+    // macOS: pasting and short codes need the Accessibility permission; this
+    // shows the system prompt the first time.
+    #[cfg(target_os = "macos")]
+    crate::paste::accessibility_trusted(true);
 
     expander::set_codes(&data.items);
     expander::set_enabled(data.settings.codes_enabled);
