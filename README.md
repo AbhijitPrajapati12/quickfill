@@ -4,7 +4,7 @@
 
 <h1 align="center">QuickFill</h1>
 
-<p align="center">Paste your saved links and snippets into any text field on Windows: with a hotkey or a short code.</p>
+<p align="center">Paste your saved links and snippets into any text field on Windows and macOS (beta): with a hotkey or a short code.</p>
 
 <p align="center">
   <a href="https://github.com/AbhijitPrajapati12/quickfill/releases"><img src="https://img.shields.io/github/downloads/AbhijitPrajapati12/quickfill/total?label=downloads&color=4c1" alt="Downloads" /></a>
@@ -12,7 +12,7 @@
   <a href="https://github.com/AbhijitPrajapati12/quickfill/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/AbhijitPrajapati12/quickfill/release.yml?label=build&logo=github" alt="Release build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AbhijitPrajapati12/quickfill?label=license&color=0a7bbb" alt="License: MIT" /></a>
   <a href="https://v2.tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8D8?logo=tauri&logoColor=white" alt="Tauri 2" /></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6" alt="Windows 10 and 11" />
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20%C2%B7%20macOS%20(beta)-0078D6" alt="Windows 10 and 11, macOS (beta)" />
   <a href="https://quickfill-app.vercel.app"><img src="https://img.shields.io/badge/website-quickfill--app.vercel.app-7c3aed" alt="Website" /></a>
 </p>
 
@@ -41,6 +41,17 @@ QuickFill keeps all of it one keystroke away. Press a hotkey or type a short cod
 
 Download `QuickFill_x.y.z_x64-setup.exe` from [Releases](../../releases) and run it.
 The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info → Run anyway**.
+
+### macOS (beta)
+
+The macOS version is a beta and hasn't been tested much on real Macs yet.
+
+1. Download `QuickFill_x.y.z_universal.dmg` from [Releases](../../releases) (works on Apple Silicon and Intel) and open it.
+2. Drag **QuickFill** into Applications.
+3. The app isn't signed or notarized, so the first time, right-click it and choose **Open**, then **Open** again. On macOS 15 or later, if there's no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app "is damaged", run `xattr -cr /Applications/QuickFill.app` in Terminal and try again.
+4. When asked, allow QuickFill in **System Settings → Privacy & Security → Accessibility**. Pasting and short codes need this permission. After you allow it, turn **Short codes** off and on again in Settings, or quit and reopen QuickFill.
+
+On a Mac, QuickFill lives in the menu bar (no Dock icon), the default popup shortcut is `Cmd+Shift+Space`, and your data is encrypted with a key stored in your login Keychain. macOS may ask once for permission to use that Keychain key; choose **Always Allow**. Each new unsigned build counts as a new app, so you may need to allow Accessibility again after updating.
 
 ## Usage
 
@@ -91,13 +102,40 @@ pnpm app:build     # installer in src-tauri/target/release/bundle/nsis/ (same as
 
 Run these from PowerShell or a Developer prompt, so the MSVC linker can be found.
 
+### Build from source on macOS
+
+Install these first:
+
+| Tool | Version | Get it |
+| --- | --- | --- |
+| macOS | 10.15 or newer | |
+| Xcode Command Line Tools | any recent version | `xcode-select --install` |
+| [Node.js](https://nodejs.org) | 22 or newer | `node -v` to check |
+| [pnpm](https://pnpm.io/installation) | 12 or newer | `brew install pnpm`, then `pnpm -v` to check |
+| [Rust](https://rustup.rs) | stable | `rustc -V` to check; open a new terminal after installing |
+
+Then, from a regular terminal:
+
+```bash
+pnpm install
+pnpm app:dev       # run in development (same as: pnpm tauri dev)
+pnpm app:build     # .app and .dmg in src-tauri/target/release/bundle/ (same as: pnpm tauri build)
+```
+
+Notes:
+
+- **Accessibility permission in dev mode.** macOS applies the permission to the program that launched the app. When you run `pnpm app:dev`, allow the app you ran it from (Terminal, iTerm, VS Code, …) in **System Settings → Privacy & Security → Accessibility**, then restart the dev run. If you see "short codes need the Accessibility permission" in the terminal, this is why.
+- **Menu-bar app.** QuickFill has no Dock icon on macOS; look for it in the menu bar. The default popup shortcut is `Cmd+Shift+Space`.
+- **`.dmg` fails to build.** The DMG tool lays out its window with a Finder script, which needs permission to control Finder. In a non-interactive shell, skip that step with `CI=true pnpm app:build`. The installer then looks plainer, nothing else changes.
+- **Architecture.** `pnpm app:build` builds for your own Mac (Apple Silicon or Intel). The universal `.dmg` is built by the [Release workflow](.github/workflows/release.yml); the [macOS build workflow](.github/workflows/macos.yml) makes a test build on pull requests.
+
 ## Releasing
 
 ```bash
 pnpm release 0.2.0            # or: patch | minor | major
 ```
 
-This bumps the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `Cargo.lock`, commits `Release v0.2.0`, tags `v0.2.0` and pushes. The tag starts the [Release workflow](.github/workflows/release.yml), which builds the installer on GitHub and publishes it as a release (about 10 minutes). The website's Download button picks up the new version within an hour.
+This bumps the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `Cargo.lock`, commits `Release v0.2.0`, tags `v0.2.0` and pushes. The tag starts the [Release workflow](.github/workflows/release.yml), which builds the Windows installer (`_x64-setup.exe`) and the universal macOS `.dmg` on GitHub and publishes both in one release (about 15 minutes). The website's Download button picks up the new version within an hour.
 
 Add `--dry-run` to preview without changing anything, or `--no-push` to commit and tag locally only. The script refuses to run with uncommitted changes or a version that isn't newer than the current one.
 

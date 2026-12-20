@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Item, ItemKind, Snapshot } from "../../api";
 import { newItem } from "../../lib/items";
+import { shortcutKey } from "../../lib/platform";
 import AddDialog from "./AddDialog";
 import ItemsHeader from "./ItemsHeader";
 import ItemsToolbar from "./ItemsToolbar";
@@ -46,7 +47,7 @@ export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onIm
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key.toLowerCase() === "s") {
+      if (shortcutKey(e) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (dirty) void save();
       }
