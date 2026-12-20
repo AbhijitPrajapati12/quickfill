@@ -102,6 +102,33 @@ pnpm app:build     # installer in src-tauri/target/release/bundle/nsis/ (same as
 
 Run these from PowerShell or a Developer prompt, so the MSVC linker can be found.
 
+### Build from source on macOS
+
+Install these first:
+
+| Tool | Version | Get it |
+| --- | --- | --- |
+| macOS | 10.15 or newer | |
+| Xcode Command Line Tools | any recent version | `xcode-select --install` |
+| [Node.js](https://nodejs.org) | 22 or newer | `node -v` to check |
+| [pnpm](https://pnpm.io/installation) | 12 or newer | `brew install pnpm`, then `pnpm -v` to check |
+| [Rust](https://rustup.rs) | stable | `rustc -V` to check; open a new terminal after installing |
+
+Then, from a regular terminal:
+
+```bash
+pnpm install
+pnpm app:dev       # run in development (same as: pnpm tauri dev)
+pnpm app:build     # .app and .dmg in src-tauri/target/release/bundle/ (same as: pnpm tauri build)
+```
+
+Notes:
+
+- **Accessibility permission in dev mode.** macOS applies the permission to the program that launched the app. When you run `pnpm app:dev`, allow the app you ran it from (Terminal, iTerm, VS Code, …) in **System Settings → Privacy & Security → Accessibility**, then restart the dev run. If you see "short codes need the Accessibility permission" in the terminal, this is why.
+- **Menu-bar app.** QuickFill has no Dock icon on macOS; look for it in the menu bar. The default popup shortcut is `Cmd+Shift+Space`.
+- **`.dmg` fails to build.** The DMG tool lays out its window with a Finder script, which needs permission to control Finder. In a non-interactive shell, skip that step with `CI=true pnpm app:build`. The installer then looks plainer, nothing else changes.
+- **Architecture.** `pnpm app:build` builds for your own Mac (Apple Silicon or Intel). The universal `.dmg` comes from the [macOS build workflow](.github/workflows/macos.yml).
+
 ## Releasing
 
 ```bash
