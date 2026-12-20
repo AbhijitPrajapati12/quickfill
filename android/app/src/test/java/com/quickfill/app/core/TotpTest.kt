@@ -16,18 +16,17 @@ class TotpTest {
         val sha256 = rfc(Totp.Algorithm.SHA256, "12345678901234567890123456789012")
         val sha512 = rfc(Totp.Algorithm.SHA512, "1234567890123456789012345678901234567890123456789012345678901234")
         val cases = listOf(
-            arrayOf(59L, "94287082", "46119246", "90693936"),
-            arrayOf(1111111109L, "07081804", "68084774", "25091201"),
-            arrayOf(1111111111L, "14050471", "67062674", "99943326"),
-            arrayOf(1234567890L, "89005924", "91819424", "93441116"),
-            arrayOf(2000000000L, "69279037", "90698825", "38618901"),
-            arrayOf(20000000000L, "65353130", "77737706", "47863826"),
+            59L to listOf("94287082", "46119246", "90693936"),
+            1111111109L to listOf("07081804", "68084774", "25091201"),
+            1111111111L to listOf("14050471", "67062674", "99943326"),
+            1234567890L to listOf("89005924", "91819424", "93441116"),
+            2000000000L to listOf("69279037", "90698825", "38618901"),
+            20000000000L to listOf("65353130", "77737706", "47863826"),
         )
-        for (c in cases) {
-            val t = c[0] as Long
-            assertEquals(c[1], Totp.codeAt(sha1, t))
-            assertEquals(c[2], Totp.codeAt(sha256, t))
-            assertEquals(c[3], Totp.codeAt(sha512, t))
+        for ((t, expected) in cases) {
+            assertEquals(expected[0], Totp.codeAt(sha1, t))
+            assertEquals(expected[1], Totp.codeAt(sha256, t))
+            assertEquals(expected[2], Totp.codeAt(sha512, t))
         }
     }
 
