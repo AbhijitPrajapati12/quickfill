@@ -1,11 +1,14 @@
-# Builds an unsigned macOS .dmg (universal: Apple Silicon + Intel) on every
-# push to the macos-support branch and uploads it as a workflow artifact.
-# Also checks that the Windows build still passes clippy on that branch.
+# Test build of the unsigned macOS .dmg (universal: Apple Silicon + Intel) on
+# every push to the macos-support branch and on pull requests to main; the
+# .dmg is uploaded as a workflow artifact. Also checks that the Windows build
+# still passes fmt, clippy and tests. Published releases are built by release.yml.
 name: macOS build
 
 on:
   push:
     branches: [macos-support]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

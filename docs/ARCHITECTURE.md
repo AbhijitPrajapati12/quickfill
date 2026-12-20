@@ -80,4 +80,12 @@ macOS specifics:
 - Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off (and say so in the log) instead of failing.
 - The default hotkey is `Super+Shift+Space` (Cmd+Shift+Space), because Ctrl+Option+Space switches input sources on many Macs.
 - Start at login uses `tauri-plugin-autostart`'s Launch Agent, the same plugin that writes the Run key on Windows.
-- `src-tauri/tauri.macos.conf.json` overrides the bundle settings (`app` and `dmg` targets, `icon.icns`, ad-hoc signing). The [macOS build workflow](../.github/workflows/macos.yml) builds an unsigned universal `.dmg` on pushes to `macos-support`.
+- `src-tauri/tauri.macos.conf.json` overrides the bundle settings (`app` and `dmg` targets, `icon.icns`, ad-hoc signing). The [Release workflow](../.github/workflows/release.yml) builds the unsigned universal `.dmg` for releases; the [macOS build workflow](../.github/workflows/macos.yml) makes a test build on pushes to `macos-support` and on pull requests to `main`.
+
+### Releases
+
+Pushing a `v*.*.*` tag (done by `pnpm release`) starts `.github/workflows/release.yml`:
+
+1. `create-release` checks the tag matches `src-tauri/tauri.conf.json` and creates one **draft** GitHub release.
+2. `build` is a matrix (`windows-latest`, and `macos-latest` with `--target universal-apple-darwin`). Each job uploads its files into that draft by release id, so the two jobs never create the release twice. Assets: `QuickFill_<version>_x64-setup.exe` and `QuickFill_<version>_universal.dmg`.
+3. `publish` marks the release as published only after both builds succeeded.
