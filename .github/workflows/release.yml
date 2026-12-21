@@ -1,5 +1,10 @@
-# Builds the Windows installer and publishes a GitHub release whenever a
-# version tag (v1.2.3) is pushed. Create tags with: pnpm release <version>
+# Builds the Windows installer and the macOS (universal) .dmg and publishes
+# one GitHub release whenever a version tag (v1.2.3) is pushed.
+# Create tags with: pnpm release <version>
+#
+# To avoid two build jobs creating the same release, the release is created
+# once as a draft (create-release), both builds upload into that draft by id,
+# and a final job publishes it only after both builds succeeded.
 name: Release
 
 on:
@@ -14,19 +19,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: windows-latest
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.create.outputs.release_id }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Check tag matches app version
-        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          if ("v$version" -ne "${{ github.ref_name }}") {
-            Write-Error "Tag ${{ github.ref_name }} doesn't match tauri.conf.json version $version. Use 'pnpm release' to create tags."
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG doesn't match tauri.conf.json version $version. Use 'pnpm release' to create tags."
             exit 1
-          }
+          fi
+
+      - name: Create draft release
+        id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ## Downloads
+
+          **Windows 10/11 (x64):** download **`QuickFill_<version>_x64-setup.exe`** below and run it.
+          The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info → Run anyway**.
+
+          **macOS (BETA, Apple Silicon and Intel):** download **`QuickFill_<version>_universal.dmg`** below, open it and drag QuickFill to Applications.
+          The app is unsigned, so the first time right-click it and choose **Open** (or run `xattr -cr /Applications/QuickFill.app` in Terminal).
+          Then allow QuickFill in **System Settings → Privacy & Security → Accessibility** so pasting and short codes work.
+          NOTES
+          sed -i "s/<version>/${TAG#v}/g; s/^ *//" notes.md
+          id=$(gh api "repos/${{ github.repository }}/releases" \
+            -f tag_name="$TAG" -f name="QuickFill $TAG" -F body=@notes.md \
+            -F draft=true -F prerelease=false --jq .id)
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: create-release
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+            rust_targets: ""
+          - platform: macos-latest
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
@@ -38,6 +84,8 @@ jobs:
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -45,16 +93,21 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Build installer and publish release
+      - name: Build and upload to the release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: QuickFill ${{ github.ref_name }}
-          releaseDraft: false
-          prerelease: false
-          releaseBody: |
-            Download the **`_x64-setup.exe`** file below and run it (Windows 10/11, x64).
+          releaseId: ${{ needs.create-release.outputs.release_id }}
+          args: ${{ matrix.args }}
 
-            The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info → Run anyway**.
+  publish:
+    needs: [create-release, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PATCH "repos/${{ github.repository }}/releases/${{ needs.create-release.outputs.release_id }}" \
+            -F draft=false -f make_latest=true

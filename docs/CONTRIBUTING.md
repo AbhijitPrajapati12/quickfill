@@ -4,7 +4,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
 ## Set up
 
-Requirements: Windows 10/11, [Node.js](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 12+, [Rust](https://rustup.rs) stable (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**. The README lists them with download links.
+Requirements: Windows 10/11 (macOS is also supported; see the README's "Build from source on macOS"), [Node.js](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 12+, [Rust](https://rustup.rs) stable (MSVC toolchain) and Visual Studio Build Tools with **Desktop development with C++**. The README lists them with download links.
 
 ```powershell
 pnpm install
@@ -37,3 +37,7 @@ CI runs the same checks.
 ## Reporting a security problem
 
 Please don't open a public issue. See [SECURITY.md](SECURITY.md).
+
+## Releases
+
+Maintainers release with `pnpm release <x.y.z|patch|minor|major>`. The tag starts the Release workflow, which builds the Windows installer and the universal macOS `.dmg` and publishes both in one GitHub release.
