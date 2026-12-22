@@ -49,9 +49,9 @@ The macOS version is a beta and hasn't been tested much on real Macs yet.
 1. Download `QuickFill_x.y.z_universal.dmg` from [Releases](../../releases) (works on Apple Silicon and Intel) and open it.
 2. Drag **QuickFill** into Applications.
 3. The app isn't signed or notarized, so the first time, right-click it and choose **Open**, then **Open** again. On macOS 15 or later, if there's no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app "is damaged", run `xattr -cr /Applications/QuickFill.app` in Terminal and try again.
-4. When asked, allow QuickFill in **System Settings → Privacy & Security → Accessibility**. Pasting and short codes need this permission. After you allow it, turn **Short codes** off and on again in Settings, or quit and reopen QuickFill.
+4. When asked, allow QuickFill in **System Settings → Privacy & Security → Accessibility**. Pasting and short codes need this permission. QuickFill shows a notice until you allow it, and short codes start by themselves within a few seconds after.
 
-On a Mac, QuickFill lives in the menu bar (no Dock icon), the default popup shortcut is `Cmd+Shift+Space`, and your data is encrypted with a key stored in your login Keychain. macOS may ask once for permission to use that Keychain key; choose **Always Allow**. Each new unsigned build counts as a new app, so you may need to allow Accessibility again after updating.
+On a Mac, QuickFill lives in the menu bar (no Dock icon), the default popup shortcut is `Cmd+Shift+Space`, and your data is encrypted with a key stored in your login Keychain. macOS may ask once for permission to use that Keychain key; choose **Always Allow**. Each new unsigned build counts as a new app, so you may need to allow Accessibility again after updating: if QuickFill is already on in that list, remove it with **−** and reopen QuickFill.
 
 ## Usage
 

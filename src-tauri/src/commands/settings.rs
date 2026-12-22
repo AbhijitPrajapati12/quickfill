@@ -32,7 +32,7 @@ pub fn set_autostart(
     } else {
         launcher.disable()
     };
-    result.map_err(|e| format!("Couldn't change start-with-Windows: {e}"))?;
+    result.map_err(|e| format!("Couldn't change whether QuickFill opens at login: {e}"))?;
     update_settings(&state, |s| s.autostart = enabled)?;
     Ok(state.snapshot())
 }
@@ -60,6 +60,14 @@ pub fn apply_codes_enabled(app: &AppHandle, enabled: bool) -> Result<(), String>
 pub fn finish_onboarding(state: State<AppState>) -> Result<Snapshot, String> {
     update_settings(&state, |s| s.onboarded = true)?;
     Ok(state.snapshot())
+}
+
+/// macOS: opens the system page where the user allows QuickFill to paste.
+#[tauri::command]
+pub fn open_accessibility_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    crate::accessibility::open_settings()?;
+    Ok(())
 }
 
 /// Applies `change` to a copy of the settings and saves it, so a failed write

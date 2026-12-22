@@ -1,7 +1,7 @@
 //! macOS short-code listener: a listen-only Quartz event tap for key presses
 //! and mouse clicks, running on its own thread's run loop. It needs the
-//! Accessibility permission; without it short codes stay off (logged), and
-//! turning them off and on again in Settings retries.
+//! Accessibility permission; without it short codes stay off, and
+//! `accessibility::watch` starts them once it is allowed.
 
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};

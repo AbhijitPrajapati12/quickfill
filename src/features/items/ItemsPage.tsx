@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Item, ItemKind, Snapshot } from "../../api";
 import { newItem } from "../../lib/items";
 import { shortcutKey } from "../../lib/platform";
+import AccessibilityNotice from "../settings/AccessibilityNotice";
 import AddDialog from "./AddDialog";
 import ItemsHeader from "./ItemsHeader";
 import ItemsToolbar from "./ItemsToolbar";
@@ -14,6 +15,8 @@ import { useTotpPreviews } from "./useTotpPreviews";
 
 interface Props {
   hotkey: string;
+  /** Shows the notice about the missing macOS permission. */
+  needsAccessibility: boolean;
   editor: ItemsEditor;
   filter: ItemFilter;
   onOpenSettings: () => void;
@@ -24,7 +27,15 @@ interface Props {
 }
 
 /** The main page: search and filters, the ordered list of all items, and Save. */
-export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onImported, onEditTemplate }: Props) {
+export default function ItemsPage({
+  hotkey,
+  needsAccessibility,
+  editor,
+  filter,
+  onOpenSettings,
+  onImported,
+  onEditTemplate,
+}: Props) {
   const { items, dirty, saved, error, update, append, remove, swap, save } = editor;
   const { visible } = filter;
   const previews = useTotpPreviews(items);
@@ -79,6 +90,8 @@ export default function ItemsPage({ hotkey, editor, filter, onOpenSettings, onIm
   return (
     <main className="manager">
       <ItemsHeader hotkey={hotkey} onOpenSettings={onOpenSettings} onImported={onImported} onNotice={setNotice} />
+
+      {needsAccessibility && <AccessibilityNotice />}
 
       {notice && (
         <div className="notice" role="status">

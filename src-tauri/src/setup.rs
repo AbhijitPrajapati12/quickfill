@@ -51,6 +51,8 @@ pub fn init(app: &mut App) -> Result<(), Box<dyn Error>> {
         hotkey_error: Mutex::new(None),
         pause_item: Mutex::new(None),
     });
+    #[cfg(target_os = "macos")]
+    crate::accessibility::watch(handle.clone());
 
     // Windows are created only now (`"create": false` in tauri.conf.json):
     // a window created earlier can call get_data before AppState exists.

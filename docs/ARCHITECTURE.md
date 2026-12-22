@@ -27,7 +27,7 @@ Both windows load the same bundle; `src/main.tsx` picks the UI from the window l
 | `components/` | Generic UI pieces reused by several features: `Modal`, `PasswordField`, `BusyButton`, icons. |
 | `features/manager/` | `ManagerApp`: loads the data and switches between pages. |
 | `features/items/` | The items page: list, rows per kind, search and filters, add dialog, template editor. Hooks: `useItemsEditor` (unsaved edits), `useItemFilter`, `useTotpPreviews`. |
-| `features/settings/` | Settings page and shortcut recorder. |
+| `features/settings/` | Settings page, shortcut recorder and the macOS permission notice (`AccessibilityNotice`, also shown on the items page). |
 | `features/transfer/` | The "⋯" menu in the main header and the export and import dialogs (also used by the welcome screen). |
 | `features/welcome/` | First-run screen (import or start fresh). |
 | `features/picker/` | The hotkey popup. |
@@ -35,7 +35,7 @@ Both windows load the same bundle; `src/main.tsx` picks the UI from the window l
 
 Rules of thumb:
 
-- A feature folder may import from `api/`, `lib/` and `components/`, and a feature may import another feature only when it embeds it (the welcome screen embeds the import dialog from `features/transfer/`).
+- A feature folder may import from `api/`, `lib/` and `components/`, and a feature may import another feature only when it embeds it (e.g. the welcome screen embeds the import dialog from `features/transfer/`).
 - Components never call `invoke` directly; they go through `api/`.
 - Anything that can be a pure function goes in `lib/` so it is easy to test.
 
@@ -52,6 +52,7 @@ Rules of thumb:
 | `totp.rs` | RFC 6238 one-time codes. |
 | `expander.rs` | Short codes: typing buffer, code matching and expansion worker. The listener is OS-specific: `expander/win.rs` (low-level keyboard and mouse hooks) and `expander/mac.rs` (Quartz event tap). |
 | `paste.rs` | Clipboard swap and paste. Keystrokes and focus are OS-specific: `paste/win.rs` (`SendInput`, `SetForegroundWindow`) and `paste/mac.rs` (`CGEvent` Cmd+V, `NSRunningApplication`, the Accessibility permission check). |
+| `accessibility.rs` | The macOS Accessibility permission: is it missing, open its settings page, watch for changes. |
 | `picker.rs`, `hotkey.rs` | Popup placement (Win32 monitor APIs on Windows, Tauri's cursor and monitor APIs on macOS) and global shortcut registration. |
 | `tray.rs`, `window.rs` | Tray menu; show/hide behavior of the windows. |
 | `state.rs` | `AppState` and the `Snapshot` sent to the UI. |
@@ -60,7 +61,7 @@ Rules of thumb:
 
 1. The UI calls a command (`api.saveItems(items)`).
 2. The command validates (`store::validate`), writes the encrypted file (`store::save`), updates the short-code table (`expander::set_codes`) and returns a fresh `Snapshot`.
-3. The UI replaces its state with the snapshot. Settings changed from the tray reach the UI through the `data:changed` event.
+3. The UI replaces its state with the snapshot. Settings changed from the tray, and macOS permission changes, reach the UI through the `data:changed` event.
 
 Writes go to a copy of the data first and replace the in-memory state only after the file was saved, so a failed write never leaves memory and disk out of step.
 
@@ -77,7 +78,7 @@ Windows-only code is behind `#[cfg(windows)]` and macOS code behind `#[cfg(targe
 macOS specifics:
 
 - The app runs as a menu-bar app (`ActivationPolicy::Accessory` in `setup.rs`, plus `LSUIElement` in `src-tauri/Info.plist`).
-- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off (and say so in the log) instead of failing.
+- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off and the manager shows a notice (`needsAccessibility` in the snapshot). `accessibility::watch` checks every two seconds, starts short codes once it is allowed, and sends `data:changed` so the notice goes away.
 - The default hotkey is `Super+Shift+Space` (Cmd+Shift+Space), because Ctrl+Option+Space switches input sources on many Macs.
 - Start at login uses `tauri-plugin-autostart`'s Launch Agent, the same plugin that writes the Run key on Windows.
 - `src-tauri/tauri.macos.conf.json` overrides the bundle settings (`app` and `dmg` targets, `icon.icns`, ad-hoc signing). The [Release workflow](../.github/workflows/release.yml) builds the unsigned universal `.dmg` for releases; the [macOS build workflow](../.github/workflows/macos.yml) makes a test build on pushes to `macos-support` and on pull requests to `main`.

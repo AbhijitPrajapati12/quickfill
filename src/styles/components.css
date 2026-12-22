@@ -171,3 +171,18 @@ button.primary:has(.spinner) {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* The missing-permission notice: it stays until the permission is allowed. */
+.notice.permission {
+  flex-wrap: wrap;
+  align-items: center;
+  border-color: var(--danger);
+}
+
+.notice.permission > div {
+  flex: 1 1 320px;
+}
+
+.notice.permission .setting-title {
+  color: var(--text);
+}
