@@ -1,0 +1,28 @@
+name: Permission test (trial)
+on:
+  push:
+    branches: [claude/brave-pascal-p5pskk]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trial:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: QuickFill-macos-universal
+          path: dmg
+          run-id: 51789133226
+          github-token: ${{ github.token }}
+      - run: |
+          csrutil status
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" .schema "select service,client,client_type,auth_value from access"
+      - run: scripts/test-macos-permission.sh dmg/*.dmg shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
