@@ -78,7 +78,7 @@ Windows-only code is behind `#[cfg(windows)]` and macOS code behind `#[cfg(targe
 macOS specifics:
 
 - The app runs as a menu-bar app (`ActivationPolicy::Accessory` in `setup.rs`, plus `LSUIElement` in `src-tauri/Info.plist`).
-- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off and the manager shows a notice (`needsAccessibility` in the snapshot). `accessibility::watch` checks every two seconds, starts short codes once it is allowed, and sends `data:changed` so the notice goes away.
+- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off and the manager shows a notice (`needsAccessibility` in the snapshot). `accessibility::watch` checks every two seconds, starts short codes once it is allowed, and sends `data:changed` so the notice goes away. While it is missing, choosing an item in the popup or starting at login opens the manager window so the notice is seen.
 - The default hotkey is `Super+Shift+Space` (Cmd+Shift+Space), because Ctrl+Option+Space switches input sources on many Macs.
 - Start at login uses `tauri-plugin-autostart`'s Launch Agent, the same plugin that writes the Run key on Windows.
 - `src-tauri/tauri.macos.conf.json` overrides the bundle settings (`app` and `dmg` targets, `icon.icns`, ad-hoc signing). The [Release workflow](../.github/workflows/release.yml) builds the unsigned universal `.dmg` for releases; the [macOS build workflow](../.github/workflows/macos.yml) makes a test build on pushes to `macos-support` and on pull requests to `main`.

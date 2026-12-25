@@ -5,10 +5,21 @@ use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager};
 
 use crate::state::AppState;
-use crate::{paste, picker, store};
+use crate::window::show_main;
+use crate::{accessibility, paste, picker, store};
 
 #[tauri::command]
 pub async fn paste_item(app: AppHandle, id: String) -> Result<(), String> {
+    // macOS drops our Cmd+V without this permission, so instead of doing
+    // nothing, show the manager window, which has the notice.
+    if accessibility::missing() {
+        if let Some(picker) = app.get_webview_window("picker") {
+            let _ = picker.hide();
+        }
+        show_main(&app);
+        return Err("QuickFill needs the Accessibility permission to paste".into());
+    }
+
     let state = app.state::<AppState>();
     let item = state
         .data
