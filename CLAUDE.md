@@ -2,4 +2,5 @@
 - Use `pnpm` for installs and scripts, and run `pnpm app:dev` or `pnpm app:build` from PowerShell or a Developer prompt.
 - Commits must show only Abhijit as author and committer, never Claude. Before committing, check `git config user.name` and `user.email`; if they are not Abhijit's, use `Abhijit Prajapati <101471294+AbhijitPrajapati12@users.noreply.github.com>` for both.
 - Never mention Claude in commit messages, code comments, GitHub comments or pull request descriptions: no `Co-Authored-By: Claude ...` trailer, session link, "Generated with Claude Code" line or similar attribution.
+- Give branches short, readable names that say what the work is, such as `android-keyboard`, `feature/import-export` or `docs/commit-rules`. No random letters or numbers, and no "claude". If a tool gives you a branch name that breaks this, rename it before pushing.
 - Read `docs/ARCHITECTURE.md` before changing code: it explains where things live and how the UI and Rust backend communicate. Keep it updated when you move files or add modules.
