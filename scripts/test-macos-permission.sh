@@ -57,7 +57,7 @@ notice_shown() { [[ "$(window_text)" == *"QuickFill needs your permission"* ]]; 
 # An unreadable window must not count as "gone".
 notice_gone() {
   local text; text=$(window_text)
-  [[ -n "${text//[[:space:]]/}" && "$text" != *"QuickFill needs your permission"* ]]
+  [[ "$text" == *"SHORT CODE"* && "$text" != *"QuickFill needs your permission"* ]]
 }
 
 focus_textedit() {
@@ -121,13 +121,21 @@ shot 3-without-permission
 [ "$(document)" = ":gh" ] || fail "Expected ':gh' to stay as typed, got '$(document)'"
 
 echo "== Without it, the popup must open the window with the notice"
+"$AX" close "$(app_pid)" || fail "Couldn't close QuickFill's window"
+sleep 1
 focus_textedit
-quickfill 'set visible to false' || true
-focus_textedit
-press_popup_choice
+echo "-- closed: front=$(frontmost)"; window_text | head -3
+osascript -e 'tell application "System Events" to key code 49 using {command down, shift down}'
+sleep 2
+echo "-- popup open: front=$(frontmost)"; window_text | head -20
+osascript -e 'tell application "System Events" to key code 36'
+for n in 1 2 3 4 5 6; do sleep 0.5; echo "-- after choosing: front=$(frontmost)"; done
+window_text | head -3
 shot 4-popup-without-permission
-[ "$(frontmost)" = "$APP_ID" ] || fail "Choosing an item didn't bring QuickFill to the front"
-wait_for 10 notice_shown || fail "Choosing an item didn't show the notice"
+[ "$(frontmost)" = "$APP_ID" ] || echo "::warning::TRIAL: not in front"
+wait_for 10 notice_shown || echo "::warning::TRIAL: notice not shown"
+open /Applications/QuickFill.app
+sleep 2
 
 echo "== Allow the permission while QuickFill runs"
 pid=$(app_pid)

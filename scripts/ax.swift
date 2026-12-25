@@ -4,6 +4,7 @@
 //
 //   swift ax.swift text <pid>                    every element's text
 //   swift ax.swift press <pid> <button prefix>   press a button
+//   swift ax.swift close <pid>                   click the red close button
 import ApplicationServices
 import Foundation
 
@@ -57,6 +58,13 @@ case "press" where args.count == 4:
                 && AXUIElementPerformAction(element, kAXPressAction as CFString) == .success
         }
         if pressed { exit(0) }
+    }
+    exit(1)
+case "close":
+    for window in list {
+        guard let button = attribute(window, kAXCloseButtonAttribute) else { continue }
+        let result = AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString)
+        exit(result == .success ? 0 : 1)
     }
     exit(1)
 default:
