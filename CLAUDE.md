@@ -1,4 +1,5 @@
 - To release, run `pnpm release <x.y.z|patch|minor|major>`; it bumps versions, commits, tags and pushes.
 - Use `pnpm` for installs and scripts, and run `pnpm app:dev` or `pnpm app:build` from PowerShell or a Developer prompt.
-- Never add Claude as a co-author in commit messages: no `Co-Authored-By: Claude ...` trailer or similar attribution lines.
+- Commits must show only Abhijit as author and committer, never Claude. Before committing, check `git config user.name` and `user.email`; if they are not Abhijit's, use `Abhijit Prajapati <101471294+AbhijitPrajapati12@users.noreply.github.com>` for both.
+- Never mention Claude in commit messages, code comments, GitHub comments or pull request descriptions: no `Co-Authored-By: Claude ...` trailer, session link, "Generated with Claude Code" line or similar attribution.
 - Read `docs/ARCHITECTURE.md` before changing code: it explains where things live and how the UI and Rust backend communicate. Keep it updated when you move files or add modules.
