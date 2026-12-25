@@ -1,13 +1,13 @@
 name: Permission test (trial)
 on:
   push:
-    branches: [claude/brave-pascal-p5pskk]
+    branches: [claude/project-thread-dsruya]
 permissions:
   contents: read
   actions: read
 jobs:
   trial:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

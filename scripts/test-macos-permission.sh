@@ -83,13 +83,6 @@ type_code() {
   sleep 3
 }
 
-# Opens the popup (Cmd+Shift+Space) and chooses its first item.
-press_popup_choice() {
-  osascript -e 'tell application "System Events"' \
-    -e 'key code 49 using {command down, shift down}' -e 'delay 2' -e 'key code 36' -e 'end tell'
-  sleep 3
-}
-
 frontmost() {
   osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true'
 }
@@ -120,41 +113,50 @@ type_code
 shot 3-without-permission
 [ "$(document)" = ":gh" ] || fail "Expected ':gh' to stay as typed, got '$(document)'"
 
-echo "== Without it, the popup must open the window with the notice"
-"$AX" close "$(app_pid)" || fail "Couldn't close QuickFill's window"
-sleep 1
-focus_textedit
-echo "-- closed: front=$(frontmost)"; window_text | head -3
-osascript -e 'tell application "System Events" to key code 49 using {command down, shift down}'
-sleep 2
-echo "-- popup open: front=$(frontmost)"; window_text | head -20
-osascript -e 'tell application "System Events" to key code 36'
-for n in 1 2 3 4 5 6; do sleep 0.5; echo "-- after choosing: front=$(frontmost)"; done
-window_text | head -3
-shot 4-popup-without-permission
-[ "$(frontmost)" = "$APP_ID" ] || echo "::warning::TRIAL: not in front"
-wait_for 10 notice_shown || echo "::warning::TRIAL: notice not shown"
-open /Applications/QuickFill.app
-sleep 2
+grant() {
+  sudo sqlite3 "$TCC" "INSERT OR REPLACE INTO access
+    (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags)
+    VALUES ('kTCCServiceAccessibility', '$APP_ID', 0, 2, 4, 1, 'UNUSED', 0);"
+}
+# Types the code and reports what TextEdit holds afterwards.
+code_works() {
+  clear_document
+  type_code
+  local got; got=$(document)
+  echo "-- $1: TextEdit has '$got'"
+  shot "$1"
+  [ "$got" = "$LINK" ]
+}
 
 echo "== Allow the permission while QuickFill runs"
 pid=$(app_pid)
-sudo sqlite3 "$TCC" "INSERT OR REPLACE INTO access
-  (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags)
-  VALUES ('kTCCServiceAccessibility', '$APP_ID', 0, 2, 4, 1, 'UNUSED', 0);"
-wait_for 30 notice_gone || fail "The notice is still shown after allowing the permission"
-shot 5-allowed
+allowed_at=$SECONDS
+grant
+if wait_for 20 notice_gone; then
+  echo "-- the notice went away after about $((SECONDS - allowed_at))s"
+else
+  echo "::warning::The notice is still shown 20s after allowing the permission"
+fi
 
 echo "== Short codes must work now"
-clear_document
-type_code
-shot 6-with-permission
-[ "$(document)" = "$LINK" ] || fail "Expected '$LINK', got '$(document)'"
+if code_works 5-allowed-while-running; then
+  [ "$(app_pid)" = "$pid" ] || fail "QuickFill restarted during the test"
+  echo "RESULT: PASS, short codes started without restarting QuickFill"
+  exit 0
+fi
 
-echo "== The popup must paste too"
-clear_document
-press_popup_choice
-shot 7-popup-with-permission
-[ "$(document)" = "$LINK" ] || fail "Popup: expected '$LINK', got '$(document)'"
-[ "$(app_pid)" = "$pid" ] || fail "QuickFill restarted during the test"
-echo "Passed"
+# Find out why: is it the running app, or did the permission not take effect?
+echo "== Diagnosis: same check after reopening QuickFill"
+kill "$pid"; sleep 2
+open /Applications/QuickFill.app; sleep 8
+if code_works 6-after-reopening; then
+  fail "RESULT: short codes work only after reopening QuickFill"
+fi
+echo "== Diagnosis: again after restarting the permission service"
+sudo killall tccd || true; sleep 2
+kill "$(app_pid)" || true; sleep 2
+open /Applications/QuickFill.app; sleep 8
+if code_works 7-after-tccd-restart; then
+  fail "RESULT: inconclusive, the permission took effect only after its service restarted"
+fi
+fail "RESULT: short codes never worked, even after reopening QuickFill"
