@@ -18,9 +18,18 @@ TCC="/Library/Application Support/com.apple.TCC/TCC.db"
 DOC="$HOME/quickfill-test.txt"
 LINK=https://github.com/
 mkdir -p "$SHOTS"
+AX=$(mktemp -d)/ax
+swiftc -o "$AX" "$(dirname "$0")/ax.swift"
 
 shot() { screencapture -x "$SHOTS/$1.png" || true; }
-fail() { echo "::error::$1"; shot failure; exit 1; }
+fail() {
+  echo "::error::$1"
+  echo "-- front app: $(frontmost)"
+  echo "-- QuickFill's windows:"; window_text
+  echo "-- TextEdit: '$(document 2>&1)'"
+  shot failure
+  exit 1
+}
 trap 'shot last' EXIT
 
 # Runs AppleScript inside QuickFill's process.
@@ -30,29 +39,10 @@ quickfill() {
     -e "$1" -e 'end tell' -e 'end tell'
 }
 
+app_pid() { pgrep -f /Applications/QuickFill.app/Contents/MacOS; }
+
 # The text of everything in QuickFill's windows.
-window_text() {
-  osascript - "$APP_ID" <<'OSA' 2>/dev/null || true
-on run argv
-  set out to ""
-  tell application "System Events"
-    tell (first process whose bundle identifier is (item 1 of argv))
-      repeat with w in windows
-        repeat with e in (entire contents of w)
-          try
-            set out to out & (value of e as text) & linefeed
-          end try
-          try
-            set out to out & (name of e as text) & linefeed
-          end try
-        end repeat
-      end repeat
-    end tell
-  end tell
-  return out
-end run
-OSA
-}
+window_text() { "$AX" text "$(app_pid)" || true; }
 
 # wait_for <seconds> <command...>: until the command succeeds.
 wait_for() {
@@ -119,25 +109,8 @@ shot 1-first-start
 # The system's own permission dialog would cover the window.
 pkill -x universalAccessAuthWarn || true
 quickfill 'set frontmost to true'
-echo "-- window text:"; window_text
-
-osascript - "$APP_ID" <<'OSA'
-on run argv
-  tell application "System Events"
-    tell (first process whose bundle identifier is (item 1 of argv))
-      repeat with e in (entire contents of window 1)
-        try
-          if role of e is "AXButton" and (name of e as text) starts with "Skip" then
-            click e
-            return "clicked"
-          end if
-        end try
-      end repeat
-    end tell
-  end tell
-  error "Skip button not found"
-end run
-OSA
+press_skip() { "$AX" press "$(app_pid)" Skip; }
+wait_for 30 press_skip || fail "Couldn't press Skip on the welcome screen"
 wait_for 20 notice_shown || fail "The permission notice isn't shown"
 shot 2-notice
 
@@ -157,7 +130,7 @@ shot 4-popup-without-permission
 wait_for 10 notice_shown || fail "Choosing an item didn't show the notice"
 
 echo "== Allow the permission while QuickFill runs"
-pid=$(pgrep -f /Applications/QuickFill.app/Contents/MacOS)
+pid=$(app_pid)
 sudo sqlite3 "$TCC" "INSERT OR REPLACE INTO access
   (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags)
   VALUES ('kTCCServiceAccessibility', '$APP_ID', 0, 2, 4, 1, 'UNUSED', 0);"
@@ -175,5 +148,5 @@ clear_document
 press_popup_choice
 shot 7-popup-with-permission
 [ "$(document)" = "$LINK" ] || fail "Popup: expected '$LINK', got '$(document)'"
-[ "$(pgrep -f /Applications/QuickFill.app/Contents/MacOS)" = "$pid" ] || fail "QuickFill restarted during the test"
+[ "$(app_pid)" = "$pid" ] || fail "QuickFill restarted during the test"
 echo "Passed"
