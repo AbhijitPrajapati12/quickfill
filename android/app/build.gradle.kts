@@ -15,6 +15,17 @@ android {
         versionName = "0.1.0"
     }
 
+    // A shared key for test builds, so a new debug APK installs over the old one and keeps its items.
+    // It is public: never sign a release with it.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

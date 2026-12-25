@@ -10,8 +10,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickFill">
 
+        <!-- Handles rotation itself, so an import in progress isn't interrupted. -->
         <activity
             android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

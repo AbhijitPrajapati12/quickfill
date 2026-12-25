@@ -265,6 +265,11 @@ class MainActivity : Activity() {
         Thread {
             val result = runCatching { ExportFile.decrypt(fileText, passphrase) }
             handler.post {
+                // The screen may have been rebuilt meanwhile; showing a dialog on the old one would crash.
+                if (isDestroyed) {
+                    Toast.makeText(applicationContext, "The import was interrupted. Try again.", Toast.LENGTH_LONG).show()
+                    return@post
+                }
                 progress.dismiss()
                 result.onSuccess { chooseMode(it) }.onFailure {
                     toast(if (it is ExportFile.ImportException) it.message.orEmpty() else "Couldn't import that file.")

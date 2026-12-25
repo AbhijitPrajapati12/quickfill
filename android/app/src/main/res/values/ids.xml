@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stable ids for the code-built edit screen, so its text survives rotation. -->
+<resources>
+    <item name="item_label" type="id" />
+    <item name="item_value" type="id" />
+    <item name="item_secret" type="id" />
+</resources>

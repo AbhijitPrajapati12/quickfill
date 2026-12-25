@@ -1,6 +1,7 @@
 package com.quickfill.app.ime
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
@@ -14,6 +15,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -35,17 +37,19 @@ import com.quickfill.app.ui.groupCode
  *
  * Tapping a chip inserts the item's text with [android.view.inputmethod.InputConnection.commitText];
  * 2FA chips show the live code and the seconds left, and insert the current code.
+ * While the phone is locked no items are shown or inserted.
  */
 class QuickFillKeyboardService : InputMethodService() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var store: ItemStore
     private var chips: FlowLayout? = null
+    private var shownLocked = false
     private val totpViews = mutableListOf<Pair<Item, TextView>>()
     private val storeListener: () -> Unit = { handler.post { rebuildChips() } }
 
     private val ticker = object : Runnable {
         override fun run() {
-            updateCodes()
+            if (isLocked() != shownLocked) rebuildChips() else updateCodes()
             handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000)
         }
     }
@@ -70,6 +74,7 @@ class QuickFillKeyboardService : InputMethodService() {
             setBackgroundColor(p.background)
             setPadding(dp(6), dp(6), dp(6), dp(6))
         }
+        keepClearOfSystemBars(root)
 
         val flow = FlowLayout(c).apply { setPadding(dp(2), dp(2), dp(2), dp(2)) }
         chips = flow
@@ -132,14 +137,20 @@ class QuickFillKeyboardService : InputMethodService() {
         val p = Palette(c)
         flow.removeAllViews()
         totpViews.clear()
+        fun message(s: String) = flow.addView(TextView(c).apply {
+            text = s
+            setTextColor(p.muted)
+            textSize = 14f
+            setPadding(dp(8), dp(16), dp(8), dp(16))
+        })
+        shownLocked = isLocked()
+        if (shownLocked) {
+            message("Unlock your phone to use your saved items.")
+            return
+        }
         val items = store.load()
         if (items.isEmpty()) {
-            flow.addView(TextView(c).apply {
-                text = "No saved items yet. Tap QuickFill below to add your links, templates and 2FA codes."
-                setTextColor(p.muted)
-                textSize = 14f
-                setPadding(dp(8), dp(16), dp(8), dp(16))
-            })
+            message("No saved items yet. Tap QuickFill below to add your links, templates and 2FA codes.")
             return
         }
         for (item in items) {
@@ -186,6 +197,10 @@ class QuickFillKeyboardService : InputMethodService() {
     }
 
     private fun insert(item: Item) {
+        if (isLocked()) {
+            rebuildChips()
+            return
+        }
         val ic = currentInputConnection ?: return
         val text = try {
             item.output()
@@ -227,6 +242,27 @@ class QuickFillKeyboardService : InputMethodService() {
             window?.window?.attributes?.token?.let { imm().switchToLastInputMethod(it) } ?: false
         }
         if (!switched) imm().showInputMethodPicker()
+    }
+
+    /** True while the lock screen is up, so anyone holding the phone can't read or insert items. */
+    private fun isLocked(): Boolean = (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
+
+    /**
+     * Android 15 draws keyboards behind the navigation bar, so pad the keys away from it (and from a
+     * display cutout in landscape). Older versions already did this and report zero here.
+     */
+    private fun keepClearOfSystemBars(root: View) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val base = dp(6)
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            v.setPadding(base + bars.left, base, base + bars.right, base + bars.bottom)
+            insets
+        }
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = v.requestApplyInsets()
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
     }
 
     private fun imm() = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager

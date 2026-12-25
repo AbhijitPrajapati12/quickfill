@@ -12,6 +12,8 @@ No Play Store build yet. Get the debug APK from GitHub Actions:
 2. Download the `quickfill-android-debug-apk` artifact (a zip) and unzip it.
 3. Copy `app-debug.apk` to your phone and open it. Allow "Install unknown apps" for your file manager or browser when Android asks.
 
+To update, install a newer APK over the old one: your items stay. Builds made before the shared test key (`app/debug.keystore`) was added have to be uninstalled first, which deletes the items in them. That key is public and only for test builds, so install APKs only from this repository.
+
 ## Set up the keyboard
 
 The app walks you through this on its home screen:
@@ -45,6 +47,7 @@ On the PC, use **⋯ → Export to file…** in QuickFill and copy the `.quickfi
 
 - Items are stored in the app's private storage as JSON encrypted with AES-256-GCM. The key is created in the Android Keystore and never leaves the device, so the data can't be read elsewhere, and backups are turned off (they couldn't be decrypted anyway).
 - The app has no internet permission. Values and secrets are never logged.
+- The keyboard hides your items while the phone is locked.
 - As on desktop, keeping a 2FA secret on the same phone as your passwords makes it less of a second factor.
 
 ## Build from source

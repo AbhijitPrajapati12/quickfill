@@ -4,7 +4,11 @@ name: Android
 
 on:
   push:
-    branches: [android-keyboard]
+    branches: [main, android-keyboard]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"

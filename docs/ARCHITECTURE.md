@@ -104,4 +104,4 @@ buttons to other keyboards, so it ships its own input method. See [android/READM
 | `ime/QuickFillKeyboardService.kt` | The `InputMethodService`: item chips inserted with `commitText`, live 2FA codes, switch-back, space, delete and enter keys. |
 | `ui/` | `MainActivity` (keyboard setup steps, item list, import), `EditItemActivity`, `QrImage` (ZXing QR decode from an image). |
 
-CI: `.github/workflows/android.yml` runs the unit tests and uploads a debug APK.
+CI: `.github/workflows/android.yml` runs the unit tests and uploads a debug APK, on pushes to `main` and on pull requests that touch `android/`. Debug builds are signed with the shared, public `android/app/debug.keystore`, so they update in place; it must never sign a release.

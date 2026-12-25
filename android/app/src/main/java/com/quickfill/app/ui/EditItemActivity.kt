@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import com.quickfill.app.R
 import com.quickfill.app.core.Item
 import com.quickfill.app.core.Totp
 import com.quickfill.app.data.ItemStore
@@ -54,6 +55,7 @@ class EditItemActivity : Activity() {
         p = Palette(this)
         existing = intent.getStringExtra(EXTRA_ID)?.let { id -> store.load().firstOrNull { it.id == id } }
         existing?.let { kind = it.kind }
+        savedInstanceState?.getString(STATE_KIND)?.let { kind = Item.Kind.fromJson(it) }
         title = if (existing == null) "Add item" else "Edit item"
 
         val root = LinearLayout(this).apply {
@@ -81,7 +83,9 @@ class EditItemActivity : Activity() {
         }
 
         root.addView(label("Label"))
+        // The fields have ids so Android keeps their text when the screen is rebuilt (e.g. on rotation).
         labelField = EditText(this).apply {
+            id = R.id.item_label
             hint = "GitHub"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             setText(existing?.label.orEmpty())
@@ -90,12 +94,16 @@ class EditItemActivity : Activity() {
 
         valueLabel = label("")
         root.addView(valueLabel)
-        valueField = EditText(this).apply { setText(existing?.value.orEmpty()) }
+        valueField = EditText(this).apply {
+            id = R.id.item_value
+            setText(existing?.value.orEmpty())
+        }
         root.addView(valueField, MATCH_PARENT, WRAP_CONTENT)
 
         secretLabel = label("2FA secret key or otpauth:// link")
         root.addView(secretLabel)
         secretField = EditText(this).apply {
+            id = R.id.item_secret
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             hint = "JBSW Y3DP EHPK 3PXP …"
@@ -151,6 +159,11 @@ class EditItemActivity : Activity() {
             fitsSystemWindows = true
         })
         applyKind()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_KIND, kind.json)
     }
 
     override fun onResume() {
@@ -314,5 +327,6 @@ class EditItemActivity : Activity() {
     companion object {
         const val EXTRA_ID = "id"
         private const val REQUEST_QR = 2
+        private const val STATE_KIND = "kind"
     }
 }
