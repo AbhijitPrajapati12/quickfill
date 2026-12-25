@@ -13,6 +13,7 @@ use windows::Win32::{
 
 use crate::paste;
 use crate::state::AppState;
+use crate::window::unhide_app;
 
 /// Picker size in logical pixels (scaled by the monitor's DPI).
 const WIDTH: f64 = 248.0;
@@ -37,6 +38,7 @@ pub fn toggle(app: &AppHandle) {
     let _ = picker.set_position(PhysicalPosition::new(x, y));
     let _ = picker.set_size(PhysicalSize::new(w, h));
     let _ = app.emit_to("picker", "picker:open", state.snapshot());
+    unhide_app(app);
     let _ = picker.show();
     let _ = picker.set_focus();
 }

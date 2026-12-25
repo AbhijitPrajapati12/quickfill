@@ -13,10 +13,11 @@ pub async fn paste_item(app: AppHandle, id: String) -> Result<(), String> {
     // macOS drops our Cmd+V without this permission, so instead of doing
     // nothing, show the manager window, which has the notice.
     if accessibility::missing() {
+        // Show it before hiding the popup, while we still own the foreground.
+        show_main(&app);
         if let Some(picker) = app.get_webview_window("picker") {
             let _ = picker.hide();
         }
-        show_main(&app);
         return Err("QuickFill needs the Accessibility permission to paste".into());
     }
 
