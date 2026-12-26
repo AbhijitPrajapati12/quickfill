@@ -89,3 +89,19 @@ Pushing a `v*.*.*` tag (done by `pnpm release`) starts `.github/workflows/releas
 1. `create-release` checks the tag matches `src-tauri/tauri.conf.json` and creates one **draft** GitHub release.
 2. `build` is a matrix (`windows-latest`, and `macos-latest` with `--target universal-apple-darwin`). Each job uploads its files into that draft by release id, so the two jobs never create the release twice. Assets: `QuickFill_<version>_x64-setup.exe` and `QuickFill_<version>_universal.dmg`.
 3. `publish` marks the release as published only after both builds succeeded.
+
+## Android app (`android/`)
+
+A separate native Kotlin app (Gradle, no shared code with the Tauri build). Android doesn't let apps add
+buttons to other keyboards, so it ships its own input method. See [android/README.md](../android/README.md).
+
+| Path (under `android/app/src/main/java/com/quickfill/app/`) | Purpose |
+| --- | --- |
+| `core/Totp.kt` | Port of `totp.rs`; the unit tests use the same vectors. Keep the two in step. |
+| `core/Item.kt` | Item model with the same JSON shape as `store::Item`, plus `output()` (what gets inserted). |
+| `core/ExportFile.kt` | Reads (and writes) the desktop export format from `transfer.rs`; merge follows `transfer::combine` (same id: imported wins). |
+| `data/ItemStore.kt` | Items as JSON encrypted with an AES-256-GCM key in the Android Keystore; shared by the app and the keyboard. |
+| `ime/QuickFillKeyboardService.kt` | The `InputMethodService`: item chips inserted with `commitText`, live 2FA codes, switch-back, space, delete and enter keys. |
+| `ui/` | `MainActivity` (keyboard setup steps, item list, import), `EditItemActivity`, `QrImage` (ZXing QR decode from an image). |
+
+CI: `.github/workflows/android.yml` runs the unit tests and uploads a debug APK, on pushes to `main` and on pull requests that touch `android/`. Debug builds are signed with the shared, public `android/app/debug.keystore`, so they update in place; it must never sign a release.
