@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, errorText, type Snapshot } from "../../api";
 import { isMac } from "../../lib/platform";
+import AccessibilityNotice from "./AccessibilityNotice";
 import HotkeyRecorder from "./HotkeyRecorder";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 }
 
 export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
-  const { settings, hotkeyError } = snapshot;
+  const { settings, hotkeyError, needsAccessibility } = snapshot;
   const [error, setError] = useState<string | null>(null);
 
   const run = async (action: () => Promise<Snapshot>) => {
@@ -30,6 +31,8 @@ export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
         </button>
         <h1>Settings</h1>
       </header>
+
+      {needsAccessibility && <AccessibilityNotice />}
 
       <section className="card settings">
         <div className="setting">

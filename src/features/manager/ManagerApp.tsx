@@ -26,8 +26,11 @@ export default function ManagerApp() {
       setSnapshot(data);
       reset(data.items);
     });
-    // Settings can change from the tray menu; keep unsaved item edits intact.
-    return onDataChanged(({ settings }) => setSnapshot((prev) => (prev ? { ...prev, settings } : prev)));
+    // Settings can change from the tray menu, and the permission in System
+    // Settings; keep unsaved item edits intact.
+    return onDataChanged(({ settings, needsAccessibility }) =>
+      setSnapshot((prev) => (prev ? { ...prev, settings, needsAccessibility } : prev)),
+    );
   }, [reset]);
 
   // An import replaces the saved list, so the editable list must follow it.
@@ -68,6 +71,7 @@ export default function ManagerApp() {
       return (
         <ItemsPage
           hotkey={snapshot.settings.hotkey}
+          needsAccessibility={snapshot.needsAccessibility}
           editor={editor}
           filter={filter}
           onOpenSettings={() => setView({ name: "settings" })}

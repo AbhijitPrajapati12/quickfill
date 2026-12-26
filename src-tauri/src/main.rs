@@ -8,6 +8,7 @@
 // Hide the console window in release builds (Windows only; ignored elsewhere).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod accessibility;
 mod commands;
 mod crypto;
 mod expander;
@@ -55,6 +56,7 @@ fn main() {
             commands::settings::set_autostart,
             commands::settings::set_codes_enabled,
             commands::settings::finish_onboarding,
+            commands::settings::open_accessibility_settings,
             commands::paste::paste_item,
             commands::paste::hide_picker,
             commands::transfer::export_items,

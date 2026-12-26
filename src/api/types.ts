@@ -38,6 +38,8 @@ export interface Snapshot {
   items: Item[];
   settings: Settings;
   hotkeyError: string | null;
+  /** macOS: QuickFill still needs the Accessibility permission. Always false on Windows. */
+  needsAccessibility: boolean;
 }
 
 export interface TotpPreview {

@@ -9,7 +9,7 @@ function subscribe(event: string, handler: (snapshot: Snapshot) => void): () => 
   };
 }
 
-/** Settings changed outside the window, e.g. "Pause short codes" in the tray menu. */
+/** Something changed outside the window, e.g. "Pause short codes" in the tray menu or a macOS permission. */
 export const onDataChanged = (handler: (snapshot: Snapshot) => void) => subscribe("data:changed", handler);
 
 /** The hotkey opened the picker; the payload carries the latest items. */

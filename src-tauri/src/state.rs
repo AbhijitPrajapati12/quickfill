@@ -8,6 +8,7 @@ use serde::Serialize;
 use tauri::menu::CheckMenuItem;
 use tauri::Wry;
 
+use crate::accessibility;
 use crate::store::{Data, Item, Settings};
 
 pub struct AppState {
@@ -27,6 +28,8 @@ pub struct Snapshot {
     pub items: Vec<Item>,
     pub settings: Settings,
     pub hotkey_error: Option<String>,
+    /// macOS: the Accessibility permission hasn't been allowed.
+    pub needs_accessibility: bool,
 }
 
 impl AppState {
@@ -36,6 +39,7 @@ impl AppState {
             items: data.items.clone(),
             settings: data.settings.clone(),
             hotkey_error: self.hotkey_error.lock().unwrap().clone(),
+            needs_accessibility: accessibility::missing(),
         }
     }
 }

@@ -10,7 +10,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::state::AppState;
 use crate::window::show_main;
-use crate::{expander, hotkey, store, tray};
+use crate::{accessibility, expander, hotkey, store, tray};
 
 /// Passed by the autostart entry (the Windows Run key, or the macOS Launch
 /// Agent) so we know to start quietly in the tray.
@@ -51,6 +51,8 @@ pub fn init(app: &mut App) -> Result<(), Box<dyn Error>> {
         hotkey_error: Mutex::new(None),
         pause_item: Mutex::new(None),
     });
+    #[cfg(target_os = "macos")]
+    crate::accessibility::watch(handle.clone());
 
     // Windows are created only now (`"create": false` in tauri.conf.json):
     // a window created earlier can call get_data before AppState exists.
@@ -68,7 +70,9 @@ pub fn init(app: &mut App) -> Result<(), Box<dyn Error>> {
         .lock()
         .unwrap()
         .is_some();
-    if !autostarted || first_run || hotkey_failed {
+    // Also when macOS hasn't allowed us to paste (e.g. after an update), so
+    // the user sees the notice instead of short codes that do nothing.
+    if !autostarted || first_run || hotkey_failed || accessibility::missing() {
         show_main(&handle);
     }
     Ok(())
