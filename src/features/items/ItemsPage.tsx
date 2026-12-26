@@ -91,7 +91,7 @@ export default function ItemsPage({
     <main className="manager">
       <ItemsHeader hotkey={hotkey} onOpenSettings={onOpenSettings} onImported={onImported} onNotice={setNotice} />
 
-      {needsAccessibility && <AccessibilityNotice />}
+      {needsAccessibility && <AccessibilityNotice unsaved={dirty} />}
 
       {notice && (
         <div className="notice" role="status">

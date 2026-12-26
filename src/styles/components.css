@@ -179,8 +179,14 @@ button.primary:has(.spinner) {
   border-color: var(--danger);
 }
 
-.notice.permission > div {
+.notice.permission > div:first-child {
   flex: 1 1 320px;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .notice.permission .setting-title {

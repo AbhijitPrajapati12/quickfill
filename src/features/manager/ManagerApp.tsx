@@ -50,6 +50,7 @@ export default function ManagerApp() {
       return (
         <SettingsPage
           snapshot={snapshot}
+          unsavedItems={editor.dirty}
           onUpdate={setSnapshot}
           onClose={() => setView({ name: "items" })}
         />

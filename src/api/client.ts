@@ -10,6 +10,7 @@ export const api = {
   setCodesEnabled: (enabled: boolean) => invoke<Snapshot>("set_codes_enabled", { enabled }),
   finishOnboarding: () => invoke<Snapshot>("finish_onboarding"),
   openAccessibilitySettings: () => invoke<void>("open_accessibility_settings"),
+  reopenApp: () => invoke<void>("reopen_app"),
   pasteItem: (id: string) => invoke<void>("paste_item", { id }),
   hidePicker: () => invoke<void>("hide_picker"),
   totpPreview: (secret: string) => invoke<TotpPreview>("totp_preview", { secret }),

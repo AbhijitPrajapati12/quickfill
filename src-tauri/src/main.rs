@@ -57,6 +57,7 @@ fn main() {
             commands::settings::set_codes_enabled,
             commands::settings::finish_onboarding,
             commands::settings::open_accessibility_settings,
+            commands::settings::reopen_app,
             commands::paste::paste_item,
             commands::paste::hide_picker,
             commands::transfer::export_items,

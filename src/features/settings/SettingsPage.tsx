@@ -6,11 +6,13 @@ import HotkeyRecorder from "./HotkeyRecorder";
 
 interface Props {
   snapshot: Snapshot;
+  /** The items page has edits that are not saved yet. */
+  unsavedItems: boolean;
   onUpdate: (s: Snapshot) => void;
   onClose: () => void;
 }
 
-export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
+export default function SettingsPage({ snapshot, unsavedItems, onUpdate, onClose }: Props) {
   const { settings, hotkeyError, needsAccessibility } = snapshot;
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +34,7 @@ export default function SettingsPage({ snapshot, onUpdate, onClose }: Props) {
         <h1>Settings</h1>
       </header>
 
-      {needsAccessibility && <AccessibilityNotice />}
+      {needsAccessibility && <AccessibilityNotice unsaved={unsavedItems} />}
 
       <section className="card settings">
         <div className="setting">

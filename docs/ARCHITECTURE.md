@@ -52,7 +52,7 @@ Rules of thumb:
 | `totp.rs` | RFC 6238 one-time codes. |
 | `expander.rs` | Short codes: typing buffer, code matching and expansion worker. The listener is OS-specific: `expander/win.rs` (low-level keyboard and mouse hooks) and `expander/mac.rs` (Quartz event tap). |
 | `paste.rs` | Clipboard swap and paste. Keystrokes and focus are OS-specific: `paste/win.rs` (`SendInput`, `SetForegroundWindow`) and `paste/mac.rs` (`CGEvent` Cmd+V, `NSRunningApplication`, the Accessibility permission check). |
-| `accessibility.rs` | The macOS Accessibility permission: is it missing, open its settings page, watch for changes. |
+| `accessibility.rs` | The macOS Accessibility permission: is it missing, open its settings page, watch for changes, reopen the app. |
 | `picker.rs`, `hotkey.rs` | Popup placement (Win32 monitor APIs on Windows, Tauri's cursor and monitor APIs on macOS) and global shortcut registration. |
 | `tray.rs`, `window.rs` | Tray menu; show/hide behavior of the windows. |
 | `state.rs` | `AppState` and the `Snapshot` sent to the UI. |
@@ -79,7 +79,7 @@ macOS specifics:
 
 - The app runs as a menu-bar app (`ActivationPolicy::Accessory` in `setup.rs`, plus `LSUIElement` in `src-tauri/Info.plist`).
 - Cmd+H (or "Hide Others" in another app) hides the whole app, and then no window can be shown until the app is unhidden. `window::unhide_app` does that before the popup or the manager window is shown.
-- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off and the manager shows a notice (`needsAccessibility` in the snapshot). `accessibility::watch` checks every two seconds, starts short codes once it is allowed, and sends `data:changed` so the notice goes away. While it is missing, choosing an item in the popup or starting at login opens the manager window so the notice is seen.
+- Sending keystrokes and the short-code event tap need the Accessibility permission. `setup.rs` asks for it on start; without it short codes stay off and the manager shows a notice (`needsAccessibility` in the snapshot). `accessibility::watch` checks every two seconds, starts short codes once it is allowed, and sends `data:changed` so the notice goes away. The running app may not notice the change, so the notice also has a **Reopen QuickFill** button (`accessibility::reopen`). While it is missing, choosing an item in the popup or starting at login opens the manager window so the notice is seen.
 - The default hotkey is `Super+Shift+Space` (Cmd+Shift+Space), because Ctrl+Option+Space switches input sources on many Macs.
 - Start at login uses `tauri-plugin-autostart`'s Launch Agent, the same plugin that writes the Run key on Windows.
 - `src-tauri/tauri.macos.conf.json` overrides the bundle settings (`app` and `dmg` targets, `icon.icns`, ad-hoc signing). The [Release workflow](../.github/workflows/release.yml) builds the unsigned universal `.dmg` for releases; the [macOS build workflow](../.github/workflows/macos.yml) makes a test build on pushes to `macos-support` and on pull requests to `main`.

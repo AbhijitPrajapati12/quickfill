@@ -70,6 +70,17 @@ pub fn open_accessibility_settings() -> Result<(), String> {
     Ok(())
 }
 
+/// macOS: quits and opens QuickFill again, for when it doesn't notice that the
+/// permission was allowed.
+#[tauri::command]
+pub fn reopen_app(app: AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    crate::accessibility::reopen(&app)?;
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+    Ok(())
+}
+
 /// Applies `change` to a copy of the settings and saves it, so a failed write
 /// leaves the in-memory settings untouched.
 fn update_settings(

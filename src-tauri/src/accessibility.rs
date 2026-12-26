@@ -26,6 +26,29 @@ pub fn open_settings() -> Result<(), String> {
     }
 }
 
+/// Quits QuickFill and opens it again. A small helper waits for this process to
+/// end first, because a second copy would only show this one and close. It uses
+/// `open`, like Finder, so macOS applies QuickFill's own permission.
+#[cfg(target_os = "macos")]
+pub fn reopen(app: &tauri::AppHandle) -> Result<(), String> {
+    let exe =
+        std::env::current_exe().map_err(|e| format!("Couldn't find the QuickFill app: {e}"))?;
+    let bundle = exe
+        .ancestors()
+        .find(|path| path.extension().is_some_and(|ext| ext == "app"))
+        .ok_or("Couldn't reopen QuickFill. Quit it and open it again yourself.")?;
+    std::process::Command::new("/bin/sh")
+        .arg("-c")
+        .arg(r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open "$2""#)
+        .arg("quickfill-reopen")
+        .arg(std::process::id().to_string())
+        .arg(bundle)
+        .spawn()
+        .map_err(|e| format!("Couldn't reopen QuickFill: {e}"))?;
+    app.exit(0);
+    Ok(())
+}
+
 /// macOS doesn't tell apps when the permission changes, so check every two
 /// seconds: short codes start as soon as it is allowed and stop if it is
 /// taken away, and the manager window shows or hides its notice.
